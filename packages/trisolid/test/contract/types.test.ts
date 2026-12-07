@@ -163,7 +163,7 @@ describe('core-api types', () => {
     expectTypeOf<ThreeInternals>().toEqualTypeOf<{
       setDefaultCamera(camera: Camera): () => void;
     }>();
-    expectTypeOf<typeof ThreeInternalsContext>().toEqualTypeOf<Context<ThreeInternals>>();
+    expectTypeOf<typeof ThreeInternalsContext>().toEqualTypeOf<Context<ThreeInternals | null>>();
     expectTypeOf<CanvasTestHooks>().toEqualTypeOf<{
       size: Size;
       onReady(step: (delta: number) => void): void;

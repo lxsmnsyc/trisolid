@@ -19,7 +19,12 @@ import {
 } from 'three';
 import { connectEvents } from '../events/connect';
 import type { ThreeInternals } from './context';
-import { CanvasTestContext, ThreeContext, ThreeInternalsContext } from './context';
+import {
+  CanvasTestContext,
+  ThreeContext,
+  ThreeInternalsContext,
+  registerCameraReplacer,
+} from './context';
 import { createFrameLoop } from './loop';
 import { setProp } from './bind-props';
 import { syncChildren } from './sync-children';
@@ -190,20 +195,35 @@ export function Canvas(props: CanvasProps): JSX.Element {
   loop.connect(state);
 
   // Cameras made default stack up. Restoring one removes it from wherever it sits in the stack.
-  const cameraStack: Camera[] = [];
+  const cameraStack: { camera: Camera }[] = [];
   const internals: ThreeInternals = {
     setDefaultCamera(next) {
-      cameraStack.push(next);
+      // The entry keeps its slot when `replaceDefaultCamera` swaps the camera it holds.
+      const entry = { camera: next };
+      cameraStack.push(entry);
       setCamera(next);
       loop.invalidate();
-      return () => {
-        const index = cameraStack.lastIndexOf(next);
-        if (index !== -1) {
-          cameraStack.splice(index, 1);
+      function restore(): void {
+        const index = cameraStack.lastIndexOf(entry);
+        if (index === -1) {
+          return;
         }
-        setCamera(cameraStack.at(-1) ?? defaultCamera);
+        cameraStack.splice(index, 1);
+        setCamera(cameraStack.at(-1)?.camera ?? defaultCamera);
         loop.invalidate();
-      };
+      }
+      registerCameraReplacer(restore, (replacement) => {
+        if (!cameraStack.includes(entry)) {
+          return;
+        }
+        entry.camera = replacement;
+        // Only the top of the stack is the canvas camera.
+        if (cameraStack.at(-1) === entry) {
+          setCamera(replacement);
+        }
+        loop.invalidate();
+      });
+      return restore;
     },
   };
 
