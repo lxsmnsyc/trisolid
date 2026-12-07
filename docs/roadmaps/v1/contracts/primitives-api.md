@@ -1,6 +1,6 @@
 ---
 name: primitives-api
-version: 5
+version: 6
 status: frozen
 audience: public
 approved: 2026-12-08
@@ -69,7 +69,7 @@ The ready-made components and the generic factory they are made with. Used by `c
   - `LineLoop`: one of the four line and point objects three.js has. Cheap to list next to `Line` and `LineSegments`.
   - Geometry and material list: every built-in geometry and material class in `three` 0.187 that needs no `three/addons` setup.
   - `Instances` / `Instance`: many copies of one mesh as an `InstancedMesh`, with per-instance transform and color props.
-  - `Instances.limit`: buffer size, fixed at creation. `Instances.range`: how many to draw, for hiding the tail without rebuilding.
+  - `Instances.limit`: buffer size, fixed at creation, default 1000. Instances past it get no slot and one dev warning per mesh. `Instance` must be a direct child of `Instances` (not inside a `Group`). `Instances.range`: how many to draw, for hiding the tail without rebuilding.
 - **Left out**:
   - Global JSX intrinsics (`<mesh>`). Those need a custom renderer.
   - Helpers (`AxesHelper` and others) as named exports. `createComponent` covers them.
@@ -177,3 +177,4 @@ Exports from `src/index.ts`:
 - v3: components return their instances and parents attach resolved children; nested object props replace dash paths; dotted `attach` paths; `Primitive` replaces a public `useObject3D`. Approved 2026-12-08.
 - v4: nested object props are typed (`NestedProps`); `Primitive` is generic over its object. Approved 2026-12-08.
 - v5: `Object3DProps` keys are omitted only for `Object3D` classes, so materials and geometries keep `name`, `visible` and `userData`. Accepted 2026-12-08 as a fix (restores approved usage).
+- v6: `Instances.limit` defaults to 1000; `Instance` must be a direct child. Accepted 2026-12-08 from the instances review.
