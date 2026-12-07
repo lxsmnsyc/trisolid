@@ -1,6 +1,6 @@
 ---
 name: events-api
-version: 1
+version: 2
 status: frozen
 audience: public
 approved: 2026-12-07
@@ -101,7 +101,9 @@ export function useEvents(object: Object3D, handlers: EventProps): void;
 ## Behavior
 
 - Handlers are read when the event fires, so swapping a handler prop needs no re-registration.
-- An object is raycast only while it has at least one handler. Registration ends when the owner is disposed.
+- An object is raycast while it, or an ancestor, has at least one handler, so `<Group onClick>` gets hits on its meshes. Registration ends when the owner is disposed.
+- When a hovered object's handlers are removed (its owner is disposed), `onPointerOut` and then `onPointerLeave` fire for it first, so hover state set in handlers does not stay stuck.
+- `useEvents` with a plain object (not a props object) tracks only the keys it has when called. A handler added later to that plain object is not raycast.
 - `onClick` fires only when pointerdown and pointerup hit the same object and the pointer moved less than 3 CSS pixels.
 - Enter and leave are computed on each `pointermove` from the set of hovered objects, and leave fires for every hovered object when the pointer leaves the canvas.
 - Raycasting runs once per DOM event, not per frame.
@@ -118,3 +120,4 @@ export function useEvents(object: Object3D, handlers: EventProps): void;
 ## Changes
 
 - v1: initial.
+- v2: descendants of a handler object are raycast; removal of a hovered object fires out then leave; plain-object limit stated. Accepted 2026-12-08 as fixes found in the events review.
