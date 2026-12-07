@@ -1,7 +1,7 @@
 ---
 id: diagnose-loader-unmount
 title: Failed load after an unmounted in-flight load never reaches Errored
-status: active
+status: done
 priority: must
 type: diagnose
 milestone: '0.1'
