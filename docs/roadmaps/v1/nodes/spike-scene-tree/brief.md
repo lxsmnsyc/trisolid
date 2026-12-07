@@ -1,7 +1,7 @@
 ---
 id: spike-scene-tree
 title: Prove the context-built scene tree on Solid 2.0
-status: todo
+status: active
 priority: must
 type: spike
 story:
