@@ -1,7 +1,12 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  // Every browser entry is in one build, so core is one shared chunk and `ParentContext`
+  // exists once.
+  entry: {
+    index: 'src/index.ts',
+    'testing/index': 'src/testing/index.ts',
+  },
   format: 'esm',
   platform: 'neutral',
   target: 'es2022',

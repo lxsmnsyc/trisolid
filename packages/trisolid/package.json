@@ -29,6 +29,11 @@
       "solid": "./dist/index.jsx",
       "default": "./dist/index.jsx"
     },
+    "./testing": {
+      "types": "./dist/testing/index.d.ts",
+      "solid": "./dist/testing/index.jsx",
+      "default": "./dist/testing/index.jsx"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -44,6 +49,7 @@
     "@solidjs/web": "2.0.5",
     "@types/node": "^26.6.11",
     "@types/three": "^0.187.0",
+    "fast-check": "^4.11.0",
     "jsdom": "^31.0.1",
     "solid-js": "2.0.5",
     "three": "^0.187.0",
@@ -54,6 +60,6 @@
   "peerDependencies": {
     "@solidjs/web": "^2.0.0",
     "solid-js": "^2.0.0",
-    "three": ">=0.170.0"
+    "three": ">=0.187.0"
   }
 }
