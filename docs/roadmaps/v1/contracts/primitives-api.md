@@ -79,21 +79,44 @@ import type { Object3DProps } from '../core/types';
 
 type Constructor = abstract new (...args: any[]) => any;
 type IsReadonly<T, K extends keyof T> =
-  (<U>() => U extends { [Q in K]: T[K] } ? 1 : 2) extends (<U>() => U extends { -readonly [Q in K]: T[K] } ? 1 : 2) ? false : true;
+  (<U>() => U extends { [Q in K]: T[K] } ? 1 : 2) extends <U>() => U extends {
+    -readonly [Q in K]: T[K];
+  }
+    ? 1
+    : 2
+    ? false
+    : true;
 /** Keys trisolid manages itself, never settable as props. */
-type ReservedKeys = 'children' | 'parent' | 'id' | 'uuid' | 'type' | 'matrixWorld' | 'modelViewMatrix' | 'normalMatrix';
+type ReservedKeys =
+  | 'children'
+  | 'parent'
+  | 'id'
+  | 'uuid'
+  | 'type'
+  | 'matrixWorld'
+  | 'modelViewMatrix'
+  | 'normalMatrix';
 /** Writable, non-function, non-reserved instance properties. Keys starting with `is` (type guards) are dropped. */
 type WritableProps<T> = {
-  [K in keyof T as K extends ReservedKeys | `is${string}` ? never
-    : T[K] extends (...args: any[]) => any ? never
-    : IsReadonly<T, K> extends true ? never : K]?: PropValue<T[K]>;
+  [
+    K in keyof T as K extends ReservedKeys | `is${string}`
+      ? never
+      : T[K] extends (...args: any[]) => any
+        ? never
+        : IsReadonly<T, K> extends true
+          ? never
+          : K
+  ]?: PropValue<T[K]>;
 };
 /** A tuple is accepted wherever the property has `.set()`. */
 type PropValue<V> = V | (V extends { set(...args: infer A): any } ? A : never);
 
 export type Attach<P = any, S = any> = string | ((parent: P, self: S) => () => void);
 
-export type ThreeProps<C extends Constructor> = Omit<WritableProps<InstanceType<C>>, keyof Object3DProps<any>> & {
+export type ThreeProps<C extends Constructor> = Omit<
+  WritableProps<InstanceType<C>>,
+  keyof Object3DProps<any>
+> & {
   args?: ConstructorParameters<C>;
   attach?: Attach<any, InstanceType<C>>;
   dispose?: false;

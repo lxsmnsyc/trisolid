@@ -15,7 +15,7 @@ size: S
 risk: low
 spike: true
 hypothesis:
-verify: 
+verify:
 exclusive: []
 fulfilled_by:
 gate: true

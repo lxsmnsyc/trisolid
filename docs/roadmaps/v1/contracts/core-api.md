@@ -81,8 +81,17 @@ The scene tree, the canvas, the frame loop and the hook every object component i
 import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import type {
-  Camera, Clock, Euler, Object3D, OrthographicCamera, PerspectiveCamera,
-  Quaternion, Scene, Vector3, WebGLRenderer, WebGLRendererParameters,
+  Camera,
+  Clock,
+  Euler,
+  Object3D,
+  OrthographicCamera,
+  PerspectiveCamera,
+  Quaternion,
+  Scene,
+  Vector3,
+  WebGLRenderer,
+  WebGLRendererParameters,
 } from 'three';
 import type { EventProps } from '../events/types';
 
@@ -119,11 +128,13 @@ export type FrameCallback = (state: ThreeState, delta: number, frame?: XRFrame) 
 
 export interface CanvasProps {
   children?: JSX.Element;
-  camera?: Partial<Pick<PerspectiveCamera, 'fov' | 'near' | 'far' | 'zoom'>> & {
-    position?: Vector3Like;
-    rotation?: EulerLike;
-    lookAt?: Vector3Like;
-  } | Camera;
+  camera?:
+    | (Partial<Pick<PerspectiveCamera, 'fov' | 'near' | 'far' | 'zoom'>> & {
+        position?: Vector3Like;
+        rotation?: EulerLike;
+        lookAt?: Vector3Like;
+      })
+    | Camera;
   gl?: WebGLRendererParameters | ((canvas: HTMLCanvasElement) => WebGLRenderer);
   frameloop?: Frameloop;
   dpr?: number | [min: number, max: number];

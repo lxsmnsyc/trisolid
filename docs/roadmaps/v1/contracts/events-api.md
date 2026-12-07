@@ -27,12 +27,12 @@ Pointer events on 3D objects through raycasting. Used by `core-runtime` (forward
     onPointerLeave={() => setHovered(false)}
   >
     ...
-  </Mesh>
+  </Mesh>;
 
   // hook form, for objects created without a component
   useEvents(mesh, { onClick: () => console.log('hit', mesh.name) });
 
-  <Canvas onPointerMissed={() => setSelected(undefined)}>...</Canvas>
+  <Canvas onPointerMissed={() => setSelected(undefined)}>...</Canvas>;
   ```
 
 - **Follows**: React Three Fiber's event props and event object, which follow DOM pointer events. Same propagation: hits are sorted nearest first, each hit bubbles up through ancestors that have handlers, and `stopPropagation()` stops both the bubbling and the farther hits.
