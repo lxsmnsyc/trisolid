@@ -1,5 +1,6 @@
+import { Vector3 } from 'three';
 import type { Vector3Like } from '../core/types';
-import { throwNotImplemented } from '../not-implemented';
+import { updateWorldMatrices } from './fake-renderer';
 import type { CanvasView } from './render-canvas';
 
 /** A world point, or normalized device coordinates in [-1, 1]. */
@@ -14,12 +15,53 @@ export type PointerEventType =
   | 'contextmenu'
   | 'wheel';
 
-/** Dispatches a DOM pointer or mouse event on the view's `<canvas>` at `at`. */
-export function firePointer(_view: CanvasView, _type: PointerEventType, _at: PointerTarget): void {
-  throwNotImplemented('firePointer');
+/** Turns a target into normalized device coordinates, projecting world points. */
+function toNdc(view: CanvasView, at: PointerTarget): [x: number, y: number] {
+  if ('ndc' in at) {
+    return at.ndc;
+  }
+  const camera = view.camera;
+  camera.updateWorldMatrix(true, false);
+  const point = Array.isArray(at) ? new Vector3(...at) : at.clone();
+  point.project(camera);
+  return [point.x, point.y];
+}
+
+/**
+ * Dispatches a DOM pointer or mouse event on the view's `<canvas>` at `at`. The event code reads
+ * `state.size`, not the element rect, because jsdom reports a zero rect.
+ */
+export function firePointer(view: CanvasView, type: PointerEventType, at: PointerTarget): void {
+  const { width, height } = view.state.size;
+  if (width === 0 || height === 0) {
+    throw new Error('trisolid: firePointer needs a non-zero canvas size');
+  }
+
+  // Update world matrices first, as a rendered frame would.
+  updateWorldMatrices(view.scene, view.camera);
+
+  const [x, y] = toNdc(view, at);
+  const init = {
+    bubbles: true,
+    cancelable: true,
+    clientX: ((x + 1) / 2) * width,
+    clientY: ((1 - y) / 2) * height,
+  };
+
+  let event: Event;
+  if (type.startsWith('pointer')) {
+    event = new PointerEvent(type, init);
+  } else if (type === 'wheel') {
+    event = new WheelEvent(type, init);
+  } else {
+    event = new MouseEvent(type, init);
+  }
+  view.state.canvas.dispatchEvent(event);
 }
 
 /** Sends `pointerdown`, `pointerup` and `click` at one point. */
-export function click(_view: CanvasView, _at: PointerTarget): void {
-  throwNotImplemented('click');
+export function click(view: CanvasView, at: PointerTarget): void {
+  firePointer(view, 'pointerdown', at);
+  firePointer(view, 'pointerup', at);
+  firePointer(view, 'click', at);
 }
