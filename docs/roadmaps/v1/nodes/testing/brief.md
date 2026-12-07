@@ -1,7 +1,7 @@
 ---
 id: testing
 title: trisolid/testing
-status: active
+status: done
 priority: should
 type: feature
 story:
