@@ -1,7 +1,7 @@
 ---
 id: use-loader
 title: useLoader on async memos
-status: active
+status: done
 priority: must
 type: feature
 story:
