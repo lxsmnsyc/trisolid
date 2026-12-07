@@ -53,6 +53,7 @@ Implement the runtime of `core-api`: `Canvas` (wrapper div, renderer and default
 
 - [ ] The `core.test.tsx` contract tests pass (turn their `it.todo` into tests).
 - [ ] Property tests with fast-check for `applyProp`: any tuple, number or instance value leaves the target equal to the input; dash paths reach nested values.
+- [ ] `CanvasTestContext` (core-api Internal interface) replaces `ResizeObserver` sizing and the rAF loop when provided.
 - [ ] Unmount stops the loop and disposes only what `Canvas` created.
 - [ ] Fast check passes: `pnpm --filter trisolid test && pnpm --filter trisolid typecheck`
 

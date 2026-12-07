@@ -51,6 +51,7 @@ Export every named component listed in `primitives-api` through `createComponent
 ## Acceptance
 
 - [ ] Every name in the contract export list is exported and renders under `Canvas`.
+- [ ] Every top-level `createComponent(...)` call has `/* @__PURE__ */`. A test bundles an entry that imports only `Canvas` and `Mesh` (rolldown or tsdown in the test, minified) and asserts the output does not contain `TorusKnotGeometry`.
 - [ ] `makeDefault` swap and restore test passes; `Primitive` never disposes its object.
 - [ ] Fast check passes: `pnpm --filter trisolid test && pnpm --filter trisolid typecheck`
 

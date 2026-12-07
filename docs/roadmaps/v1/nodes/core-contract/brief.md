@@ -23,13 +23,14 @@ added:
 spent:
 owns:
   - packages/trisolid/package.json
+  - packages/trisolid/tsdown.config.ts
   - pnpm-lock.yaml
   - packages/trisolid/src/**
   - packages/trisolid/test/helpers/**
   - packages/trisolid/test/contract/**
 shared: []
 reserves: []
-provides: ['core-api', 'events-api', 'primitives-api', 'loader-api']
+provides: ['core-api', 'events-api', 'primitives-api', 'loader-api', 'testing-api']
 depends_on:
   - on: spike-scene-tree
     kind: hard
@@ -51,6 +52,7 @@ Write every type and signature from the four contracts into source, with stub bo
 
 - [ ] Every export listed in the four contracts is exported from `src/index.ts` with its contract type.
 - [ ] Every module in the layout below exists with its contract signatures. Ownership of each moves to the node named next to it once this node is done.
+- [ ] `package.json` exports `.` and `./testing`, and `tsdown.config.ts` builds `src/index.ts` and `src/testing/index.ts` in one build. `src/testing/index.ts` re-exports the stubs from `testing-api`.
 - [ ] `fast-check` is added to the package's devDependencies (the only dependency change before `example-basic`).
 - [ ] Stubs throw `trisolid: not implemented: <name>` when called or rendered, not when imported.
 - [ ] `test/helpers/fake-renderer.ts` and `test/helpers/render-canvas.tsx` (mounts a `Canvas` with the fake renderer in jsdom and returns the state).
@@ -71,6 +73,7 @@ M: many small type files, no logic, but every later node builds on it.
   - `primitives/catalog.ts` (re-exports `cameras.tsx` and `primitive.tsx`): `primitives-catalog`.
   - `primitives/instances.tsx`: `instances`.
   - `loader/use-loader.ts`, `loader/asset.ts`: `use-loader`.
+  - `testing/index.ts`, `testing/fake-renderer.ts`, `testing/render-canvas.tsx`, `testing/pointer.ts`: `testing`. Until then `test/helpers/` holds the internal versions the contract tests use.
 - `test/helpers/render-canvas.tsx` mounts the real `Canvas` with the fake renderer, so it works once `core-runtime` lands. Contract tests that need it stay `it.todo` until then.
 - No changesets before the first publish (repo-setup: the first release has none).
 - Types must match the contracts exactly. A needed change goes in a change request.

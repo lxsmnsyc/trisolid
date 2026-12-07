@@ -3,7 +3,7 @@ name: core-api
 version: 2
 status: draft
 audience: public
-approved:
+approved: 2026-12-07
 defined_by: core-contract
 ---
 
@@ -192,6 +192,9 @@ export const ThreeContext: Context<ThreeState>;
 /** Sets the camera the canvas renders with. Returns a function that restores the previous one. */
 export interface ThreeInternals { setDefaultCamera(camera: Camera): () => void }
 export const ThreeInternalsContext: Context<ThreeInternals>;
+/** Size and frame-step hooks for `trisolid/testing`. When provided, `Canvas` uses this size instead of a `ResizeObserver` and pauses its `requestAnimationFrame` loop. */
+export interface CanvasTestHooks { size: Size; onReady(step: (delta: number) => void): void }
+export const CanvasTestContext: Context<CanvasTestHooks | undefined>;
 
 // src/events/connect.ts (implemented by `events`, called by `Canvas`)
 export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPointerMissed'>): () => void; // returns disconnect

@@ -42,6 +42,23 @@ release:
 - Tests run in jsdom with a fake renderer passed through `<Canvas gl={...}>`. Real WebGL only in the e2e smoke test.
 - trisolid disposes only what it created. Objects passed in by the user (`<Primitive object>`, `geometry={x}` props) are never disposed.
 
+## Package layout
+
+One npm package, `trisolid`, with subpath exports. Approved 2026-12-07.
+
+| Export                   | Contents                                       | Build               | Set up by                                 |
+| ------------------------ | ---------------------------------------------- | ------------------- | ----------------------------------------- |
+| `trisolid`               | core, events, primitives, `useLoader`, `asset` | browser, `.jsx`     | `core-contract`                           |
+| `trisolid/testing`       | fake renderer, `renderCanvas`, pointer helpers | browser, `.jsx`     | `core-contract` (entry), `testing` (code) |
+| `trisolid/extras/<name>` | one extra per subpath, `three/addons` only     | browser, `.jsx`     | `extras-contract`                         |
+| `trisolid/vite`          | Vite plugin                                    | Node, `.js`, no JSX | `vite-plugin`                             |
+| `trisolid/vite-env`      | `*.ext?three` module types                     | `.d.ts` only        | `vite-plugin`                             |
+
+- Every browser entry is in one tsdown build, so core is one shared chunk and `ParentContext` exists once. Entries import core through relative paths, never `trisolid`.
+- `vite` has its own tsdown config targeting Node, and pulls in no `three` or `solid-js` at runtime. `vite` is an optional peer dependency, for types only.
+- Top-level `createComponent(...)` calls carry `/* @__PURE__ */`, so unused primitives are dropped from app bundles.
+- Events, primitives, `Instances` and the loader stay in the main entry. They tree-shake, and moving events out would make a forgotten opt-in fail silently.
+
 ## Non-goals
 
 - A universal or custom Solid renderer.
