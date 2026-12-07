@@ -105,10 +105,18 @@ describe('ThreeProps types', () => {
 describe('primitives contract', () => {
   it.todo('attaches a geometry child to the parent mesh geometry slot by default');
   it.todo('attaches a material child to the parent mesh material slot by default');
-  it.todo('requires attach on a BufferAttribute and sets it through a dash path');
+  it.todo('sets a BufferAttribute child through a dotted attach path with setAttribute');
+  it.todo('moves a child to a new slot when its attach value changes the recorded slot');
   it.todo('calls a function attach and runs the returned detach step on cleanup');
-  it.todo('rebuilds the object when args change, disposing the old one and reapplying props');
-  it.todo('sets nested values through dash paths such as shadow-mapSize');
+  it.todo(
+    'returns a new instance when args change, so the parent swaps it in place of the old one',
+  );
+  it.todo('binds the props of the rebuilt instance before the parent attaches it');
+  it.todo('disposes the old instance after the parent has swapped them');
+  it.todo(
+    'sets nested plain object props one key at a time, such as shadow={{ mapSize: [1024, 1024] }}',
+  );
+  it.todo('ignores dash paths: shadow-mapSize is an ordinary key');
   it.todo('disposes created resources on cleanup');
   it.todo('does not dispose a resource with dispose={false}');
   it.todo('never disposes a geometry or material passed as a prop');

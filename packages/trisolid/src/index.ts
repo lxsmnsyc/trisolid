@@ -1,9 +1,6 @@
 // core-api
-export { applyProp } from './core/apply-prop';
 export { Canvas } from './core/canvas';
-export { ParentContext } from './core/context';
 export { invalidate, useFrame } from './core/loop';
-export { useObject3D } from './core/object3d';
 export type {
   CanvasProps,
   EulerLike,
@@ -17,7 +14,9 @@ export type {
   Vector3Like,
   Vector3Tuple,
 } from './core/types';
-export { useParent, useThree } from './core/use-three';
+export { useThree } from './core/use-three';
+export { useTime } from './core/use-time';
+export type { UseTimeOptions } from './core/use-time';
 
 // events-api
 export type { EventProps, ThreeEvent } from './events/types';

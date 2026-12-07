@@ -13,7 +13,10 @@ export function Instances(
   return throwNotImplemented('Instances');
 }
 
-/** One copy inside `Instances`, with its own transform, color and pointer handlers. */
+/**
+ * One copy inside `Instances`, with its own transform, color and pointer handlers. It returns an
+ * `Object3D` that `Instances` reads and never adds to the scene.
+ */
 export function Instance(
   _props: Object3DProps<Object3D> & { color?: ColorRepresentation },
 ): JSX.Element {

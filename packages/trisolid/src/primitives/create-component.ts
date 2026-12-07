@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web';
 import type { Component } from 'solid-js';
 import type { Object3D } from 'three';
-import type { Object3DProps } from '../core/types';
+import type { Attach, Object3DProps } from '../core/types';
 import { throwNotImplemented } from '../not-implemented';
 
 type Constructor = abstract new (...args: any[]) => any;
@@ -45,8 +45,8 @@ type Scalar<V> = V extends { setScalar(scalar: number): any } ? number : never;
 /** The instance, a `.set()` argument tuple, a single `.set()` argument, or a number where `.setScalar()` exists. */
 type PropValue<V> = V | SetArgs<V> | SingleArg<SetArgs<V>> | Scalar<V>;
 
-/** Where a non-`Object3D` goes on its parent: a dash path, or a function that returns the detach step. */
-export type Attach<P = any, S = any> = string | ((parent: P, self: S) => () => void);
+// `Attach` lives in core so `core/sync-children.ts` does not import primitives.
+export type { Attach } from '../core/types';
 
 /** Props of the component `createComponent(C)` returns, typed from the instance of `C`. */
 export type ThreeProps<C extends Constructor> = Omit<
@@ -62,7 +62,10 @@ export type ThreeProps<C extends Constructor> = Omit<
   // oxlint-disable-next-line typescript/no-empty-object-type
 } & (InstanceType<C> extends Object3D ? Object3DProps<InstanceType<C>> : {});
 
-/** Makes a component for any Three class. Call it at module top level with `@__PURE__`. */
+/**
+ * Makes a component for any Three class. The component returns its instance, binds each prop on
+ * its own and syncs its children. Call it at module top level with `@__PURE__`.
+ */
 export function createComponent<C extends Constructor>(_Class: C): Component<ThreeProps<C>> {
   // The stub component throws when rendered, so modules that call `createComponent` at
   // the top level still import.

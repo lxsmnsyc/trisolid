@@ -79,3 +79,9 @@ export interface Object3DProps<T extends Object3D> extends EventProps {
   ref?: T | ((value: T) => void);
   children?: JSX.Element;
 }
+
+/**
+ * Where a non-`Object3D` goes on its parent when the parent syncs its children: a key, a dotted
+ * path (`attributes.position`), or a function that returns the detach step.
+ */
+export type Attach<P = any, S = any> = string | ((parent: P, self: S) => () => void);

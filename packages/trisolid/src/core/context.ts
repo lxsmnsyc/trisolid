@@ -1,12 +1,7 @@
 import type { Context } from 'solid-js';
 import { createContext } from 'solid-js';
-import type { Camera, Object3D } from 'three';
+import type { Camera } from 'three';
 import type { Size, ThreeState } from './types';
-
-/** The `Object3D` new children attach to. No default: reading it outside a provider throws. */
-export const ParentContext: Context<Object3D> = /* @__PURE__ */ createContext<Object3D>(undefined, {
-  name: 'trisolid.ParentContext',
-});
 
 export const ThreeContext: Context<ThreeState> = /* @__PURE__ */ createContext<ThreeState>(
   undefined,

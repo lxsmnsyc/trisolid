@@ -40,23 +40,21 @@ import type {
   LoaderClass,
   LoaderLike,
   Object3DProps,
-  ParentContext,
   ScaleLike,
   Size,
   ThreeEvent,
   ThreeState,
   UseLoader,
+  UseTimeOptions,
   Vector3Like,
   Vector3Tuple,
-  applyProp,
   asset,
   invalidate,
   useEvents,
   useFrame,
   useLoader,
-  useObject3D,
-  useParent,
   useThree,
+  useTime,
 } from '../../src/index';
 import type {
   CanvasView,
@@ -149,21 +147,15 @@ describe('core-api types', () => {
     expectTypeOf<Object3DProps<Object3D>>().toEqualTypeOf<Expected<Object3D>>();
   });
 
-  it('matches the exported functions and ParentContext', () => {
+  it('matches the exported functions', () => {
     expectTypeOf<typeof Canvas>().toEqualTypeOf<(props: CanvasProps) => JSX.Element>();
     expectTypeOf<typeof useThree>().toEqualTypeOf<() => ThreeState>();
     expectTypeOf<typeof useFrame>().toEqualTypeOf<
       (callback: FrameCallback, priority?: number) => void
     >();
     expectTypeOf<typeof invalidate>().toEqualTypeOf<(frames?: number) => void>();
-    expectTypeOf<typeof ParentContext>().toEqualTypeOf<Context<Object3D>>();
-    expectTypeOf<typeof useParent>().toEqualTypeOf<() => Object3D>();
-    expectTypeOf<typeof useObject3D>().toEqualTypeOf<
-      <T extends Object3D>(create: () => T, props: Object3DProps<T>) => T
-    >();
-    expectTypeOf<typeof applyProp>().toEqualTypeOf<
-      (target: object, key: string, value: unknown) => void
-    >();
+    expectTypeOf<UseTimeOptions>().toEqualTypeOf<{ from?: 'canvas' | 'mount' }>();
+    expectTypeOf<typeof useTime>().toEqualTypeOf<(options?: UseTimeOptions) => Accessor<number>>();
   });
 
   it('matches the internal interface', () => {

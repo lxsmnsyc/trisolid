@@ -2,16 +2,7 @@ import { describe, expect, it } from 'vitest';
 import * as trisolid from '../../src/index';
 import * as testing from '../../src/testing/index';
 
-const coreNames = [
-  'Canvas',
-  'useThree',
-  'useFrame',
-  'invalidate',
-  'ParentContext',
-  'useParent',
-  'useObject3D',
-  'applyProp',
-];
+const coreNames = ['Canvas', 'useThree', 'useFrame', 'invalidate', 'useTime'];
 const eventNames = ['useEvents'];
 const primitiveNames = [
   'createComponent',

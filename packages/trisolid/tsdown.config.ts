@@ -1,8 +1,8 @@
 import { defineConfig } from 'tsdown';
 
 export default defineConfig({
-  // Every browser entry is in one build, so core is one shared chunk and `ParentContext`
-  // exists once.
+  // Every browser entry is in one build, so core is one shared chunk and `ThreeContext` and
+  // `ThreeInternalsContext` exist once.
   entry: {
     index: 'src/index.ts',
     'testing/index': 'src/testing/index.ts',
