@@ -138,7 +138,7 @@ Exports from `src/index.ts`:
 
 ## Behavior
 
-- `Object3D` classes go through `useObject3D` and provide `ParentContext`. Other classes attach to the parent with `attach` and provide `ParentContext` too, so `BufferAttribute` can attach to `BufferGeometry`.
+- `Object3D` classes go through `useObject3D` and provide `ParentContext`. Other classes attach to the parent with `attach` and provide `ParentContext` too, so `BufferAttribute` can attach to `BufferGeometry`. They use the same binding as `useObject3D`: one render effect reads `args` and every prop, attaches on its first apply, and detaches in `onCleanup`.
 - A rebuild from `args` detaches and disposes the old instance, builds the new one, reapplies every prop and reattaches.
 - Created resources with a `dispose()` method are disposed on cleanup unless `dispose={false}`. `Primitive`'s object and objects passed as props are never disposed.
 - A geometry or material passed as a prop (`<Mesh geometry={x}>`) wins over a child of the same slot only while it is set.

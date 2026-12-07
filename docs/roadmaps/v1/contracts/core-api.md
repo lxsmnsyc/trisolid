@@ -1,9 +1,9 @@
 ---
 name: core-api
-version: 1
+version: 2
 status: draft
 audience: public
-approved: 2026-12-07
+approved:
 defined_by: core-contract
 ---
 
@@ -200,11 +200,17 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 ## Behavior
 
 - `Canvas` renders a `<div>` (fills its parent, `position: relative`) holding the `<canvas>`. Size comes from a `ResizeObserver` on the div.
-- `Canvas` evaluates its children inside `ThreeContext` and `ParentContext = scene`, and does not insert their result. A child that returns a DOM node gets a dev warning.
+- `Canvas` evaluates its children inside `ThreeContext` and `ParentContext = scene`. It reads the result with `children()` in a `createRenderEffect` compute and drops the value, never inserting it. A result left unread would create nothing. A child that resolves to a DOM node gets a dev warning.
 - `useThree`, `useFrame`, `useParent` and `useObject3D` throw `trisolid: <name> must be used inside <Canvas>` outside a `Canvas`.
 - `useFrame` callbacks are removed when their owner is disposed. They run in ascending priority order, then the canvas renders, unless any registered callback has priority above 0.
-- `useObject3D`: `create` runs once, untracked. The object is added to the parent when the owner is created and removed in `onCleanup`. Child cleanups run before the parent removes itself.
-- Each common prop is applied with a split effect: compute reads `props.x`, apply calls `applyProp(...)` then `invalidate()`. Whether this is `createEffect` or `createRenderEffect`, or whether initial values are applied synchronously after `create`, is decided by the `spike-scene-tree` outcome so objects never render one frame unconfigured. A prop that becomes `undefined` is left at its last value.
+- `useObject3D`: `create` runs once, untracked. One `createRenderEffect` per object:
+  - Compute: reads every common prop. A pending value there makes the nearest `<Loading>` show its fallback and holds the apply.
+  - Apply: sets only the props whose value changed since the last run, with `applyProp`, then calls `invalidate()`. On its first run it also adds the object to the parent.
+  - The object is removed from the parent in an `onCleanup` on the owner, not in a cleanup returned from the apply, so a prop change never detaches it. Child cleanups run before the parent's.
+  - With nothing pending, the first apply runs synchronously at creation, so the object is configured before any frame. Under a pending boundary the object stays out of the scene until every prop it reads has landed, and it appears in the same update as its siblings.
+  - A prop that becomes `undefined` is left at its last value.
+- Hooks and components never read a prop in their body, `create` included. Props are read only in a memo or effect compute. In the dev build, a body read of a pending value throws `PENDING_ASYNC_UNTRACKED_READ`, and without `<Errored>` it halts reactivity. In the production build it suspends silently. The rule keeps both builds the same.
+- 3D components return `null`. Custom components provide their object with `<ParentContext value={object}>`.
 - `Canvas` disposes the renderer and the default camera's resources on unmount. It does not dispose a renderer from a `gl` factory, a `scene` prop or a camera instance.
 - `frameloop="demand"`: renders only after `invalidate`. `"never"`: renders only on `advance`.
 
@@ -214,8 +220,9 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 
 ## Contract tests
 
-`packages/trisolid/test/contract/core.test.tsx`: tree attach and detach order, context errors outside `Canvas`, `useFrame` ordering and removal, demand-mode invalidation after a prop change. Skipped (`it.todo`) until the implementing nodes land.
+`packages/trisolid/test/contract/core.test.tsx`: tree attach and detach order, context errors outside `Canvas`, `useFrame` ordering and removal, demand-mode invalidation after a prop change, a prop change never detaching the object, and a pending prop inside `<Loading>` showing the fallback then revealing the configured object with its siblings in one update. Skipped (`it.todo`) until the implementing nodes land.
 
 ## Changes
 
 - v1: initial.
+- v2: object binding from the `spike-scene-tree` outcome: one render effect per object, attach once, no prop reads in a body, `Canvas` reads its children with `children()`. Needs approval again.
