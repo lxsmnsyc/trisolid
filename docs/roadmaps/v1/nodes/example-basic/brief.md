@@ -1,7 +1,7 @@
 ---
 id: example-basic
 title: Basic example app with a browser smoke test
-status: active
+status: done
 priority: should
 type: feature
 story:
