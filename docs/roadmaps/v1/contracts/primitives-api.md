@@ -1,6 +1,6 @@
 ---
 name: primitives-api
-version: 1
+version: 2
 status: draft
 audience: public
 approved: 2026-12-07
@@ -109,7 +109,12 @@ type WritableProps<T> = {
   ]?: PropValue<T[K]>;
 };
 /** A tuple is accepted wherever the property has `.set()`. */
-type PropValue<V> = V | (V extends { set(...args: infer A): any } ? A : never);
+type SetArgs<V> = V extends { set(...args: infer A): any } ? A : never;
+/** The argument of a one-argument `.set()` overload, such as `ColorRepresentation`. */
+type SingleArg<A> = A extends [infer S] ? S : never;
+type Scalar<V> = V extends { setScalar(scalar: number): any } ? number : never;
+/** The instance, a `.set()` argument tuple, a single `.set()` argument, or a number where `.setScalar()` exists. */
+type PropValue<V> = V | SetArgs<V> | SingleArg<SetArgs<V>> | Scalar<V>;
 
 export type Attach<P = any, S = any> = string | ((parent: P, self: S) => () => void);
 
@@ -155,3 +160,4 @@ Exports from `src/index.ts`:
 ## Changes
 
 - v1: initial.
+- v2: `PropValue` accepts a single `.set()` argument (`color="orange"`) and a number where `.setScalar()` exists. Approved 2026-12-07.

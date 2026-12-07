@@ -1,6 +1,6 @@
 ---
 name: core-api
-version: 2
+version: 3
 status: draft
 audience: public
 approved: 2026-12-07
@@ -57,7 +57,7 @@ The scene tree, the canvas, the frame loop and the hook every object component i
   - `Canvas.onCreated`: runs once with the state, for setup that needs the renderer.
   - `Canvas.onPointerMissed`: see events-api. Declared here because `CanvasProps` lives here.
   - `Canvas.class`, `Canvas.style`: size and place the wrapper div, which fills its parent.
-  - `ThreeState.clock`: elapsed time for animations driven by `useFrame`.
+  - `ThreeState.timer`: elapsed time for animations driven by `useFrame`. `THREE.Timer`, since `Clock` is deprecated.
   - `ThreeState.dpr`: the pixel ratio in use after clamping, for render targets sized to the canvas.
   - `ThreeState.advance`: renders one frame on demand, for `frameloop="never"` and for tests.
   - `useThree()`: reads renderer, scene, camera, size and the loop controls anywhere under `Canvas`.
@@ -82,7 +82,7 @@ import type { JSX } from '@solidjs/web';
 import type { Accessor } from 'solid-js';
 import type {
   Camera,
-  Clock,
+  Timer,
   Euler,
   Object3D,
   OrthographicCamera,
@@ -117,7 +117,7 @@ export interface ThreeState {
   readonly camera: Camera;
   readonly size: Size;
   readonly dpr: number;
-  readonly clock: Clock;
+  readonly timer: Timer;
   readonly frameloop: Frameloop;
   invalidate(frames?: number): void;
   /** Renders one frame now, whatever the frameloop. */
@@ -177,6 +177,7 @@ export function useObject3D<T extends Object3D>(create: () => T, props: Object3D
  * Target property has `.set()` and value is an array: `.set(...value)`.
  * Target property has `.set()` and value is a number: `.setScalar(value)` when it exists, else `.set(value)`.
  * Target property has `.copy()` and value is an instance of the same class: `.copy(value)`.
+ * Target property has `.set()` and value is anything else (`color="orange"`): `.set(value)`.
  * Otherwise: assignment.
  */
 export function applyProp(target: object, key: string, value: unknown): void;
@@ -194,7 +195,7 @@ export interface ThreeInternals { setDefaultCamera(camera: Camera): () => void }
 export const ThreeInternalsContext: Context<ThreeInternals>;
 /** Size and frame-step hooks for `trisolid/testing`. When provided, `Canvas` uses this size instead of a `ResizeObserver` and pauses its `requestAnimationFrame` loop. */
 export interface CanvasTestHooks { size: Size; onReady(step: (delta: number) => void): void }
-export const CanvasTestContext: Context<CanvasTestHooks | undefined>;
+export const CanvasTestContext: Context<CanvasTestHooks | null>; // default null
 
 // src/events/connect.ts (implemented by `events`, called by `Canvas`)
 export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPointerMissed'>): () => void; // returns disconnect
@@ -229,3 +230,4 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 
 - v1: initial.
 - v2: object binding from the `spike-scene-tree` outcome: one render effect per object, attach once, no prop reads in a body, `Canvas` reads its children with `children()`. Needs approval again.
+- v3: `ThreeState.timer: Timer` replaces `clock: Clock`; `applyProp` sets other values on `.set()` targets with `.set(value)`; `CanvasTestContext` defaults to `null`. Approved 2026-12-07.

@@ -113,7 +113,7 @@ export function click(view: CanvasView, at: PointerTarget): void;
 ## Behavior
 
 - `renderCanvas` gives the `Canvas` wrapper a fixed size through an internal size source in `core/context.ts`, not a global `ResizeObserver` stub, so it never leaks into other tests.
-- `advance` calls the same frame step the real loop calls, with the given delta, and `state.clock` advances by the same total.
+- `advance` calls the same frame step the real loop calls, with the given delta, and `state.timer` advances by the same total.
 - `firePointer` sets `clientX` and `clientY` from the projected point and the fixed canvas rect, and dispatches on the `<canvas>`, so `connectEvents` handles it as in a browser.
 - Works only in a DOM environment (jsdom, happy-dom). It imports no test framework.
 

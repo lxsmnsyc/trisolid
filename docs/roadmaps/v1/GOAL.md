@@ -37,7 +37,7 @@ release:
 
 - Solid 2.0 only (`solid-js` and `@solidjs/web` 2.0.5). No 1.x APIs, no compat code.
 - WebGL only (`WebGLRenderer`). No `three/webgpu`, no TSL.
-- Peer dependencies only: `solid-js`, `@solidjs/web`, `three`. Extras use `three/addons` and nothing else.
+- Peer dependencies only: `solid-js`, `@solidjs/web`, `three` (`>=0.187.0`, the latest release). Extras use `three/addons` and nothing else.
 - Output is untransformed JSX (`.jsx`) reached through the `solid` export condition.
 - Tests run in jsdom with a fake renderer passed through `<Canvas gl={...}>`. Real WebGL only in the e2e smoke test.
 - trisolid disposes only what it created. Objects passed in by the user (`<Primitive object>`, `geometry={x}` props) are never disposed.
