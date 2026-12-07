@@ -175,6 +175,16 @@ How a value is set on the object:
 
 A prop that becomes `undefined` keeps its last value.
 
+A value that is itself an object can be set as a plain object, and trisolid sets each field in turn:
+
+```tsx
+<DirectionalLight
+  castShadow
+  position={[5, 5, 5]}
+  shadow={{ mapSize: [2048, 2048], bias: -0.001 }}
+/>
+```
+
 The props trisolid adds:
 
 - **`args`**: constructor arguments. A change builds a new object, which the component returns in place of the old one. The parent swaps them, and the old one is disposed.
@@ -247,7 +257,21 @@ Each frame runs in this order:
 3. `useFrame` callbacks run.
 4. The canvas renders, unless a callback has a priority above 0.
 
-With `frameloop="demand"`, the canvas renders only after `invalidate()`. Prop changes call `invalidate()` for you, so call it yourself only after changing an object outside props. `invalidate(frames)` imported from `trisolid` invalidates every mounted canvas. Time advances only on frames that render, and a mounted `useTime` does not request frames on its own.
+With `frameloop="demand"`, the canvas renders only after `invalidate()`. Prop changes call `invalidate()` for you, so call it yourself only after changing an object outside props. `invalidate(frames)` imported from `trisolid` invalidates every mounted canvas.
+
+A mounted `useTime()` keeps a `demand` canvas rendering every frame, so an animation that reads time still runs. When the last component that called `useTime()` unmounts, the canvas goes back to rendering only after `invalidate()`:
+
+```tsx
+<Canvas frameloop="demand">
+  <SpinningBox />
+  <Mesh position={[2, 0, 0]}>
+    <BoxGeometry />
+    <MeshStandardMaterial color="hotpink" />
+  </Mesh>
+</Canvas>
+```
+
+Here `SpinningBox` is the component from the top of this page. Without it, the canvas would draw one frame and then wait.
 
 ## Reading the canvas state
 
@@ -281,7 +305,7 @@ function CanvasWidth() {
 
 ## Pointer events
 
-Object components take pointer event props. trisolid raycasts once per DOM event, and only against objects that have at least one handler.
+Object components take pointer event props. trisolid raycasts once per DOM event, and only against objects that have at least one handler or sit under an object that has one. A handler on a `Group` gets hits on the meshes inside it.
 
 ```tsx
 function Selectable(props: { onSelect: () => void }) {
@@ -318,6 +342,8 @@ The props:
 - **`onWheel`**: the wheel event on an object.
 
 Hits are sorted nearest first, and each hit bubbles up through the ancestors that have handlers. `event.stopPropagation()` stops the bubbling and the farther hits. The event also has `object` (the object hit), `eventObject` (the object whose handler runs), `point`, `distance`, `face`, `uv`, `instanceId`, `intersections`, `ray`, `camera`, `pointer` and `nativeEvent`.
+
+When a hovered object is removed, `onPointerOut` and then `onPointerLeave` fire for it, so hover state set in a handler does not stay stuck.
 
 For an object you created yourself, `useEvents(object, handlers)` registers the same handlers without a component:
 
@@ -430,6 +456,20 @@ const helper = new THREE.GridHelper(10, 10);
 </Primitive>;
 ```
 
+`Primitive` is generic over its object, so the props are the object's own fields, and `ref` receives the same type:
+
+```tsx
+const spot = new THREE.SpotLight('white', 2);
+
+<Primitive
+  object={spot}
+  angle={0.3}
+  penumbra={0.5}
+  intensity={2}
+  ref={(light) => console.log(light.angle)}
+/>;
+```
+
 ## Instancing
 
 `Instances` draws many copies of one mesh as a single `InstancedMesh`. Each `Instance` child is one copy, with its own transform and color props and its own event handlers.
@@ -447,8 +487,9 @@ const [items] = createSignal<{ position: Vector3Tuple; color: string }[]>([
 </Instances>;
 ```
 
-- **`limit`**: the buffer size, fixed when the mesh is created.
+- **`limit`**: the buffer size, fixed when the mesh is created. Default 1000. An `Instance` past the limit gets no slot, and trisolid warns once per mesh in the dev build.
 - **`range`**: how many instances to draw, to hide the tail without rebuilding.
+- **Direct children**: each `Instance` must be a direct child of `Instances`, not inside a `Group`. Control flow such as `<For>` and `<Show>` is fine.
 
 ## Testing
 

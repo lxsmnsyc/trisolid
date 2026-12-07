@@ -201,6 +201,63 @@ it('props', () => {
   expectTypeOf(sample).toBeFunction();
 });
 
+it('nested object props', () => {
+  function sample() {
+    return (
+      <DirectionalLight
+        castShadow
+        position={[5, 5, 5]}
+        shadow={{ mapSize: [2048, 2048], bias: -0.001 }}
+      />
+    );
+  }
+  expectTypeOf(sample).toBeFunction();
+});
+
+it('demand frameloop with useTime', () => {
+  function sample() {
+    function SpinningBox() {
+      const time = useTime();
+      return (
+        <Mesh rotation={[0, time(), 0]}>
+          <BoxGeometry args={[1, 1, 1]} />
+          <MeshStandardMaterial color="orange" />
+        </Mesh>
+      );
+    }
+
+    return (
+      <Canvas frameloop="demand">
+        <SpinningBox />
+        <Mesh position={[2, 0, 0]}>
+          <BoxGeometry />
+          <MeshStandardMaterial color="hotpink" />
+        </Mesh>
+      </Canvas>
+    );
+  }
+  expectTypeOf(sample).toBeFunction();
+});
+
+it('Primitive with own fields and typed ref', () => {
+  function sample() {
+    const spot = new THREE.SpotLight('white', 2);
+    return (
+      <Primitive
+        object={spot}
+        angle={0.3}
+        penumbra={0.5}
+        intensity={2}
+        ref={(light) => {
+          expectTypeOf(light).toEqualTypeOf<THREE.SpotLight>();
+          console.log(light.angle);
+        }}
+      />
+    );
+  }
+  expectTypeOf(sample).toBeFunction();
+});
+
 it('createComponent', () => {
   function sample() {
     const AxesHelper = createComponent(THREE.AxesHelper);
