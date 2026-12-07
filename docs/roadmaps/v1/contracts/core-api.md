@@ -1,6 +1,6 @@
 ---
 name: core-api
-version: 6
+version: 7
 status: frozen
 audience: public
 approved: 2026-12-08
@@ -189,7 +189,7 @@ Not exported from `src/index.ts`. Nodes use these through their module paths.
 export const ThreeContext: Context<ThreeState>;
 /** Sets the camera the canvas renders with. Returns a function that restores the previous one. */
 export interface ThreeInternals { setDefaultCamera(camera: Camera): () => void }
-export const ThreeInternalsContext: Context<ThreeInternals>;
+export const ThreeInternalsContext: Context<ThreeInternals | null>; // null outside a Canvas
 /** Size and frame-step hooks for `trisolid/testing`. When provided, `Canvas` uses this size instead of a `ResizeObserver` and pauses its `requestAnimationFrame` loop. */
 export interface CanvasTestHooks { size: Size; onReady(step: (delta: number) => void): void }
 export const CanvasTestContext: Context<CanvasTestHooks | null>; // default null
@@ -228,3 +228,4 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 - v4: Solid-native tree. Components return their objects and parents sync resolved children. One render effect per prop. `useTime` added, with `from: 'mount'`. `ParentContext`, `useParent`, `useObject3D`, `applyProp` and dash paths removed. Approved 2026-12-08.
 - v5: a mounted `useTime()` keeps `demand` mode rendering every frame. Approved 2026-12-08.
 - v6: `.copy()` only on value types with `.set()`; a number on a `Color` is a hex `.set()`. Approved 2026-12-08.
+- v7 (internal only): `ThreeInternalsContext` defaults to `null`, so hooks detect a missing Canvas without catching errors.
