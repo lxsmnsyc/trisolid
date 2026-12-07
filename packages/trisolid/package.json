@@ -1,0 +1,59 @@
+{
+  "name": "trisolid",
+  "version": "0.0.0-stage",
+  "description": "Composable Three.js primitives for Solid 2.0",
+  "keywords": [
+    "3d",
+    "solid-js",
+    "three",
+    "threejs",
+    "webgl"
+  ],
+  "license": "MIT",
+  "author": "Alexis Munsayac",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lxsmnsyc/trisolid.git",
+    "directory": "packages/trisolid"
+  },
+  "files": [
+    "dist",
+    "src"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "solid": "./dist/index.jsx",
+      "default": "./dist/index.jsx"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "2.0.5",
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "jsdom": "^31.0.1",
+    "solid-js": "2.0.5",
+    "three": "^0.187.0",
+    "tsdown": "^0.23.8",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.0",
+    "solid-js": "^2.0.0",
+    "three": ">=0.170.0"
+  }
+}
