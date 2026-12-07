@@ -1,9 +1,9 @@
 ---
 name: primitives-api
-version: 2
-status: frozen
+version: 3
+status: draft
 audience: public
-approved: 2026-12-07
+approved:
 defined_by: core-contract
 ---
 
@@ -31,12 +31,20 @@ The ready-made components and the generic factory they are made with. Used by `c
 
   <Primitive object={gltf().scene} position={[2, 0, 0]} />
 
+  <DirectionalLight castShadow shadow={{ mapSize: [2048, 2048], bias: -0.001 }} />
+
+  // an object you built yourself still gets reactive props and children
+  const rig = new CameraRig();
+  <Primitive object={rig} target={[0, 1, 0]}>
+    <Mesh />
+  </Primitive>
+
   // any Three class, typed from the class
   const Points = createComponent(THREE.Points);
   const PointsMaterial = createComponent(THREE.PointsMaterial);
   <Points>
     <BufferGeometry>
-      <BufferAttribute attach="attributes-position" args={[positions, 3]} />
+      <BufferAttribute attach="attributes.position" args={[positions, 3]} />
     </BufferGeometry>
     <PointsMaterial size={0.05} />
   </Points>
@@ -48,16 +56,16 @@ The ready-made components and the generic factory they are made with. Used by `c
   </Instances>
   ```
 
-- **Follows**: React Three Fiber's intrinsic elements (`args`, `attach`, dash paths such as `attributes-position`) and drei's `Instances`, `PerspectiveCamera makeDefault` and `Primitive`. Differs: components are imported, not global JSX tags, and the long tail comes from `createComponent(Class)` instead of `extend`.
+- **Follows**: Solid's DOM layer for how the tree is built: each component returns its object and its parent attaches what its children resolve to (core-api). Feature set from R3F and drei (`args`, `attach`, `Instances`, `makeDefault`, `Primitive`). Differs from R3F: components are imported, not global JSX tags, each prop is its own binding, nested values are plain objects instead of dash paths, and the long tail comes from `createComponent(Class)` instead of `extend`.
 - **Why each part**:
   - `createComponent(Class)`: one factory covers every Three class, typed from the instance, so the library does not hand-write hundreds of components.
-  - `args`: constructor arguments. Changing them rebuilds the object, as constructors are the only way to set some values (geometry sizes).
-  - Other props: any writable instance property, set with `applyProp` (`.set()` for tuples, `.copy()` for instances). Dash paths set nested values (`shadow-mapSize={[1024, 1024]}`).
-  - `attach`: where a non-`Object3D` goes on its parent. Defaults: geometries to `geometry`, materials to `material`, `BufferAttribute` needs it set. A function form handles custom cases and returns the detach step.
+  - `args`: constructor arguments. Changing them builds a new object, which the component returns in place of the old one, so the parent swaps it like a DOM node. Constructors are the only way to set some values (geometry sizes).
+  - Other props: any writable instance property, each bound on its own with core-api's setting rules. Nested values are plain objects (`shadow={{ mapSize: [1024, 1024] }}`), bound one key at a time.
+  - `attach`: where a non-`Object3D` goes on its parent when the parent syncs its children. Defaults: geometries to `geometry`, materials to `material`. A dotted path reaches nested slots (`attributes.position` calls `setAttribute`). A function form handles custom cases and returns the detach step.
   - `dispose={false}`: keeps trisolid from disposing a created resource, for sharing it beyond the component's life.
   - `makeDefault` on cameras: the camera `useThree().camera` returns and the canvas renders with, restored when it unmounts.
   - `Attach` function form: for targets a string path cannot express (pushing into an array, a uniform). Returns the detach step so cleanup undoes it.
-  - `Primitive`: places an object the user created or loaded. Never disposed.
+  - `Primitive`: gives an object the user created or loaded the same props, events and children as a built-in component. Never disposed. This replaces a public `useObject3D` hook.
   - `LineLoop`: one of the four line and point objects three.js has. Cheap to list next to `Line` and `LineSegments`.
   - Geometry and material list: every built-in geometry and material class in `three` 0.187 that needs no `three/addons` setup.
   - `Instances` / `Instance`: many copies of one mesh as an `InstancedMesh`, with per-instance transform and color props.
@@ -143,10 +151,12 @@ Exports from `src/index.ts`:
 
 ## Behavior
 
-- `Object3D` classes go through `useObject3D` and provide `ParentContext`. Other classes attach to the parent with `attach` and provide `ParentContext` too, so `BufferAttribute` can attach to `BufferGeometry`. They use the same binding as `useObject3D`: one render effect reads `args` and every prop, attaches on its first apply, and detaches in `onCleanup`.
-- A rebuild from `args` detaches and disposes the old instance, builds the new one, reapplies every prop and reattaches.
-- Created resources with a `dispose()` method are disposed on cleanup unless `dispose={false}`. `Primitive`'s object and objects passed as props are never disposed.
+- Every component returns its instance. `Object3D` instances also sync their resolved children (core-api). Other instances sync theirs into attach slots, so `BufferAttribute` reaches `BufferGeometry`.
+- `attach` is recorded on the instance in an internal `WeakMap` when the child is created, and read by the parent when it syncs. The child never touches its parent.
+- `args` is read in a memo. A change builds a new instance, binds its props, returns it, and disposes the old one after the parent has swapped them.
+- Created resources with a `dispose()` method are disposed when their owner is disposed, unless `dispose={false}`. `Primitive`'s object and objects passed as props are never disposed.
 - A geometry or material passed as a prop (`<Mesh geometry={x}>`) wins over a child of the same slot only while it is set.
+- `Instance` returns a lightweight `Object3D` that is never added to the scene. `Instances` reads its resolved children, gives each an index in order, writes their matrices and colors into the instance buffers from per-instance render effects, and sets `count`.
 - `Instance` handlers: `Instances` registers one handler set on its `InstancedMesh` with `useEvents` and calls the handlers of the `Instance` whose index equals `event.instanceId`.
 
 ## Stub
@@ -155,9 +165,10 @@ Exports from `src/index.ts`:
 
 ## Contract tests
 
-`packages/trisolid/test/contract/primitives.test.tsx`: attach defaults, `args` rebuild and dispose, dash paths, `dispose={false}`, `makeDefault` camera swap and restore, `Instance` count and matrix updates, `Instance` click routing. Type tests: `<Mesh scale={2}>`, `<Mesh><BoxGeometry /></Mesh>` and `position={[0, 1, 0]}` compile; `<Mesh isMesh={false}>` and `<Mesh parent={x}>` do not.
+`packages/trisolid/test/contract/primitives.test.tsx`: attach defaults and dotted paths, `args` rebuild swapping the returned object, nested object props, `dispose={false}`, `makeDefault` camera swap and restore, `Instance` count and matrix updates, `Instance` click routing. Type tests: `<Mesh scale={2}>`, `<Mesh><BoxGeometry /></Mesh>` and `position={[0, 1, 0]}` compile; `<Mesh isMesh={false}>` and `<Mesh parent={x}>` do not.
 
 ## Changes
 
 - v1: initial.
 - v2: `PropValue` accepts a single `.set()` argument (`color="orange"`) and a number where `.setScalar()` exists. Approved 2026-12-07.
+- v3: components return their instances and parents attach resolved children; nested object props replace dash paths; dotted `attach` paths; `Primitive` replaces a public `useObject3D`. Needs approval.

@@ -1,9 +1,9 @@
 ---
 name: core-api
-version: 3
-status: frozen
+version: 4
+status: draft
 audience: public
-approved: 2026-12-07
+approved:
 defined_by: core-contract
 ---
 
@@ -28,11 +28,8 @@ The scene tree, the canvas, the frame loop and the hook every object component i
   </Canvas>;
 
   function Spinner(props: { speed: number; children?: JSX.Element }) {
-    const group = useObject3D(() => new Group(), props);
-    useFrame((_state, delta) => {
-      group.rotation.y += delta * props.speed;
-    });
-    return <ParentContext value={group}>{props.children}</ParentContext>;
+    const time = useTime();
+    return <Group rotation={[0, time() * props.speed, 0]}>{props.children}</Group>;
   }
 
   function Info() {
@@ -43,11 +40,19 @@ The scene tree, the canvas, the frame loop and the hook every object component i
     );
     return null;
   }
+
+  // escape hatch for heavy imperative work
+  function Particles(props: { geometry: BufferGeometry }) {
+    useFrame((_state, delta) => {
+      stepSimulation(props.geometry, delta);
+    });
+    return <Points geometry={props.geometry} />;
+  }
   ```
 
-- **Follows**: React Three Fiber's `Canvas`, `useThree`, `useFrame`, `invalidate` and `frameloop`. Differs: no reconciler. The tree comes from `ParentContext`, not from JSX return values, and `useThree()` returns a reactive object, not a selector hook.
+- **Follows**: Solid's DOM layer, not React Three Fiber's reconciler. A component returns its three object the way a DOM component returns its element, and a parent keeps its children in sync with what its `children` resolve to, the way `insert` keeps DOM children in sync. Each prop is its own binding, like a DOM attribute. Feature names (`Canvas`, `useThree`, `useFrame`, `invalidate`, `frameloop`) come from R3F so they are familiar.
 - **Why each part**:
-  - `Canvas`: the only DOM. Owns the renderer, scene, default camera, resize handling and the loop.
+  - `Canvas`: the only DOM. Owns the renderer, scene, default camera, resize handling and the loop, and syncs its resolved children into the scene.
   - `Canvas.camera`: options for the default `PerspectiveCamera`, or a camera instance.
   - `Canvas.gl`: renderer options, or a factory. The factory is how tests pass a fake renderer, and how users configure a renderer we do not wrap.
   - `Canvas.frameloop`: `always` for games, `demand` so static scenes do not burn battery, `never` for manual control.
@@ -57,21 +62,18 @@ The scene tree, the canvas, the frame loop and the hook every object component i
   - `Canvas.onCreated`: runs once with the state, for setup that needs the renderer.
   - `Canvas.onPointerMissed`: see events-api. Declared here because `CanvasProps` lives here.
   - `Canvas.class`, `Canvas.style`: size and place the wrapper div, which fills its parent.
-  - `ThreeState.timer`: elapsed time for animations driven by `useFrame`. `THREE.Timer`, since `Clock` is deprecated.
-  - `ThreeState.dpr`: the pixel ratio in use after clamping, for render targets sized to the canvas.
-  - `ThreeState.advance`: renders one frame on demand, for `frameloop="never"` and for tests.
-  - `useThree()`: reads renderer, scene, camera, size and the loop controls anywhere under `Canvas`.
-  - `useFrame(callback, priority)`: per-frame work that mutates objects directly, outside reactivity. `priority` orders callbacks. A callback with priority above 0 takes over rendering, so effect composers can render the frame themselves.
-  - `invalidate(frames)`: requests a frame in `demand` mode. Prop effects call it automatically.
-  - `ParentContext`: the `Object3D` new children attach to. Exported so custom components can provide it.
-  - `useParent()`: reads it with an error that names trisolid instead of Solid's `ContextNotFoundError`.
-  - `applyProp`: the setter every component uses, exported so custom hooks set values the same way.
-  - `useObject3D(create, props)`: creates an object once, adds it to the parent, applies the reactive common props, forwards `ref`, removes it on cleanup.
-  - `Object3DProps`: the common props every object component accepts.
+  - `useThree()`: reads renderer, scene, camera, size and the loop controls anywhere under `Canvas`. Each field is reactive on its own.
+  - `useTime()`: elapsed seconds as an accessor, updated once per rendered frame. Animation becomes a binding (`rotation={[0, time(), 0]}`), so only the props that read it update each frame.
+  - `useFrame(callback, priority)`: escape hatch for work that should not go through reactivity, such as stepping thousands of particles. `priority` orders callbacks. A callback with priority above 0 takes over rendering, so effect composers can render the frame themselves.
+  - `invalidate(frames)`: requests a frame in `demand` mode. Prop bindings call it automatically.
+  - `ThreeState.timer`, `dpr`, `advance`: the frame timer, the clamped pixel ratio, and a manual frame step for `frameloop="never"` and tests.
+  - `Object3DProps`: the common props every object component accepts. Each is bound on its own.
 - **Left out**:
-  - `setCamera` on the state. Cameras become default through `<PerspectiveCamera makeDefault>` (primitives-api), which uses an internal setter.
+  - `ParentContext`, `useParent`, `useObject3D` and `applyProp` from v3. Objects attach because they are returned, not through context. To give props and children to an object you created, use `<Primitive object={x}>` (primitives-api).
+  - Dash paths (`shadow-mapSize`). Nested values are plain nested objects instead (primitives-api).
+  - `setCamera` on the state. Cameras become default through `<PerspectiveCamera makeDefault>`.
   - Selectors in `useThree`. Solid tracks property reads, so selectors add nothing.
-  - `flat`, `linear`, `legacy` color management switches. Pass them through `gl` or `onCreated`.
+  - Color management switches. Pass them through `gl` or `onCreated`.
   - Pointer-event props here. They are in events-api, and `Object3DProps` extends `EventProps` from it.
 
 ## Interface
@@ -169,18 +171,8 @@ export function Canvas(props: CanvasProps): JSX.Element;
 export function useThree(): ThreeState;
 export function useFrame(callback: FrameCallback, priority?: number): void;
 export function invalidate(frames?: number): void; // invalidates every mounted Canvas
-export const ParentContext: Context<Object3D>; // no default: reading it outside a provider throws
-export function useParent(): Object3D; // throws outside a Canvas
-export function useObject3D<T extends Object3D>(create: () => T, props: Object3DProps<T>): T;
-/**
- * Sets one property the way props are set. A dash in `key` walks nested objects (`shadow-mapSize`).
- * Target property has `.set()` and value is an array: `.set(...value)`.
- * Target property has `.set()` and value is a number: `.setScalar(value)` when it exists, else `.set(value)`.
- * Target property has `.copy()` and value is an instance of the same class: `.copy(value)`.
- * Target property has `.set()` and value is anything else (`color="orange"`): `.set(value)`.
- * Otherwise: assignment.
- */
-export function applyProp(target: object, key: string, value: unknown): void;
+/** Elapsed seconds of the canvas timer, updated once per rendered frame. */
+export function useTime(): Accessor<number>;
 ```
 
 ## Internal interface
@@ -203,18 +195,15 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 
 ## Behavior
 
-- `Canvas` renders a `<div>` (fills its parent, `position: relative`) holding the `<canvas>`. Size comes from a `ResizeObserver` on the div.
-- `Canvas` evaluates its children inside `ThreeContext` and `ParentContext = scene`. It reads the result with `children()` in a `createRenderEffect` compute and drops the value, never inserting it. A result left unread would create nothing. A child that resolves to a DOM node gets a dev warning.
-- `useThree`, `useFrame`, `useParent` and `useObject3D` throw `trisolid: <name> must be used inside <Canvas>` outside a `Canvas`.
-- `useFrame` callbacks are removed when their owner is disposed. They run in ascending priority order, then the canvas renders, unless any registered callback has priority above 0.
-- `useObject3D`: `create` runs once, untracked. One `createRenderEffect` per object:
-  - Compute: reads every common prop. A pending value there makes the nearest `<Loading>` show its fallback and holds the apply.
-  - Apply: sets only the props whose value changed since the last run, with `applyProp`, then calls `invalidate()`. On its first run it also adds the object to the parent.
-  - The object is removed from the parent in an `onCleanup` on the owner, not in a cleanup returned from the apply, so a prop change never detaches it. Child cleanups run before the parent's.
-  - With nothing pending, the first apply runs synchronously at creation, so the object is configured before any frame. Under a pending boundary the object stays out of the scene until every prop it reads has landed, and it appears in the same update as its siblings.
-  - A prop that becomes `undefined` is left at its last value.
-- Hooks and components never read a prop in their body, `create` included. Props are read only in a memo or effect compute. In the dev build, a body read of a pending value throws `PENDING_ASYNC_UNTRACKED_READ`, and without `<Errored>` it halts reactivity. In the production build it suspends silently. The rule keeps both builds the same.
-- 3D components return `null`. Custom components provide their object with `<ParentContext value={object}>`.
+- `Canvas` renders a `<div>` (fills its parent, `position: relative`) holding the `<canvas>`. Size comes from a `ResizeObserver` on the div, or from `CanvasTestContext` in tests.
+- Tree: every 3D component returns its three object (cast to `JSX.Element` inside the library; users never cast). `Canvas` and every object component resolve their `children` with `children()` and keep the result in sync with a render effect: objects that appear are added, objects that go are removed, and the rest are left in place. `Object3D` results go into `object.children`. Other results (geometry, material, attribute) go into their attach slot (primitives-api). This is the same contract as `insert` for DOM nodes, so `<Show>`, `<For>`, `<Loading>` and `<Errored>` work unchanged: a fallback is returned and attached like any other object, and swapped out when the content is ready.
+- Values that are not three objects (`null`, `undefined`, booleans) are skipped. A DOM node or string in a 3D tree gets a dev warning and is skipped.
+- Props: each prop has its own `createRenderEffect`. Compute reads `props.x`. Apply sets the value on the object (rules below) and calls `invalidate()`. A pending value in a compute makes the nearest `<Loading>` pending, so the content (and the object) is withheld until it lands. With nothing pending, the first apply runs synchronously at creation, so a returned object is configured before its parent attaches it.
+- Setting a value: an array on a target with `.set()` calls `.set(...value)`. A number on a target with `.setScalar()` calls `.setScalar(value)`. An instance of the target's class calls `.copy(value)`. Any other value on a target with `.set()` calls `.set(value)` (`color="orange"`). A plain object on a target that is an object (not settable) sets each key with these same rules, one level per key (`shadow={{ mapSize: [1024, 1024] }}`). Anything else is assigned. A prop that becomes `undefined` is left at its last value.
+- Hooks and components never read a prop in their body. Props are read only in a memo or effect compute. In the dev build, a body read of a pending value throws `PENDING_ASYNC_UNTRACKED_READ`. In the production build it suspends silently. The rule keeps both builds the same.
+- `useThree`, `useTime` and `useFrame` throw `trisolid: <name> must be used inside <Canvas>` outside a `Canvas`.
+- Frame step: `timer.update()`, then the `useTime` signal is set and flushed, then `useFrame` callbacks run in ascending priority, then the canvas renders unless a registered callback has priority above 0. In `demand` mode, time advances only on frames that render. A mounted `useTime` does not request frames on its own.
+- `useFrame` callbacks are removed when their owner is disposed.
 - `Canvas` disposes the renderer and the default camera's resources on unmount. It does not dispose a renderer from a `gl` factory, a `scene` prop or a camera instance.
 - `frameloop="demand"`: renders only after `invalidate`. `"never"`: renders only on `advance`.
 
@@ -224,10 +213,11 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 
 ## Contract tests
 
-`packages/trisolid/test/contract/core.test.tsx`: tree attach and detach order, context errors outside `Canvas`, `useFrame` ordering and removal, demand-mode invalidation after a prop change, a prop change never detaching the object, and a pending prop inside `<Loading>` showing the fallback then revealing the configured object with its siblings in one update. Skipped (`it.todo`) until the implementing nodes land.
+`packages/trisolid/test/contract/core.test.tsx`: returned-object sync under `Show`, `For` and keyed `For` (add, remove, keep), a `<Loading>` fallback swapped for content,, context errors outside `Canvas`, `useFrame` ordering and removal, demand-mode invalidation after a prop change, a prop change never detaching the object, and a pending prop inside `<Loading>` showing the fallback then revealing the configured object with its siblings in one update. Skipped (`it.todo`) until the implementing nodes land.
 
 ## Changes
 
 - v1: initial.
 - v2: object binding from the `spike-scene-tree` outcome: one render effect per object, attach once, no prop reads in a body, `Canvas` reads its children with `children()`. Needs approval again.
 - v3: `ThreeState.timer: Timer` replaces `clock: Clock`; `applyProp` sets other values on `.set()` targets with `.set(value)`; `CanvasTestContext` defaults to `null`. Approved 2026-12-07.
+- v4: Solid-native tree. Components return their objects and parents sync resolved children. One render effect per prop. `useTime` added. `ParentContext`, `useParent`, `useObject3D`, `applyProp` and dash paths removed. Needs approval.
