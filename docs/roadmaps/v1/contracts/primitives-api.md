@@ -1,6 +1,6 @@
 ---
 name: primitives-api
-version: 4
+version: 5
 status: frozen
 audience: public
 approved: 2026-12-08
@@ -130,10 +130,9 @@ type PropValue<V> = V | SetArgs<V> | SingleArg<SetArgs<V>> | Scalar<V> | NestedP
 
 export type Attach<P = any, S = any> = string | ((parent: P, self: S) => () => void);
 
-export type ThreeProps<C extends Constructor> = Omit<
-  WritableProps<InstanceType<C>>,
-  keyof Object3DProps<any>
-> & {
+export type ThreeProps<C extends Constructor> = (InstanceType<C> extends Object3D
+  ? Omit<WritableProps<InstanceType<C>>, keyof Object3DProps<any>>
+  : WritableProps<InstanceType<C>>) & {
   args?: ConstructorParameters<C>;
   attach?: Attach<any, InstanceType<C>>;
   dispose?: false;
@@ -177,3 +176,4 @@ Exports from `src/index.ts`:
 - v2: `PropValue` accepts a single `.set()` argument (`color="orange"`) and a number where `.setScalar()` exists. Approved 2026-12-07.
 - v3: components return their instances and parents attach resolved children; nested object props replace dash paths; dotted `attach` paths; `Primitive` replaces a public `useObject3D`. Approved 2026-12-08.
 - v4: nested object props are typed (`NestedProps`); `Primitive` is generic over its object. Approved 2026-12-08.
+- v5: `Object3DProps` keys are omitted only for `Object3D` classes, so materials and geometries keep `name`, `visible` and `userData`. Accepted 2026-12-08 as a fix (restores approved usage).
