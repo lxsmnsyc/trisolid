@@ -1,6 +1,6 @@
 ---
 name: core-api
-version: 5
+version: 6
 status: frozen
 audience: public
 approved: 2026-12-08
@@ -204,7 +204,7 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 - Tree: every 3D component returns its three object. `JSX.Element` in Solid 2.0.5 accepts non-function objects, so no cast is needed. `Canvas` and every object component resolve their `children` with `children()` and keep the result in sync with a render effect: objects that appear are added, objects that go are removed, and the rest are left in place. `Object3D` results go into `object.children` in the resolved order, so a reorder moves them as `insert` moves DOM nodes. Other results (geometry, material, attribute) go into their attach slot (primitives-api). This is the same contract as `insert` for DOM nodes, so `<Show>`, `<For>`, `<Loading>` and `<Errored>` work unchanged: a fallback is returned and attached like any other object, and swapped out when the content is ready.
 - Values that are not three objects (`null`, `undefined`, booleans) are skipped. A DOM node or string in a 3D tree gets a dev warning and is skipped.
 - Props: each prop has its own `createRenderEffect`. Compute reads `props.x`. Apply sets the value on the object (rules below) and calls `invalidate()`. A pending value in a compute makes the nearest `<Loading>` pending, so the content (and the object) is withheld until it lands. With nothing pending, the first apply runs synchronously at creation, so a returned object is configured before its parent attaches it.
-- Setting a value: an array on a target with `.set()` calls `.set(...value)`. A number on a target with `.setScalar()` calls `.setScalar(value)`. An instance of the target's class calls `.copy(value)`. Any other value on a target with `.set()` calls `.set(value)` (`color="orange"`). A plain object on a target that is an object (not settable) sets each key with these same rules, one level per key (`shadow={{ mapSize: [1024, 1024] }}`). Anything else is assigned. A prop that becomes `undefined` is left at its last value.
+- Setting a value: an array on a target with `.set()` calls `.set(...value)`. A number on a `Color` calls `.set(value)` as hex. A number on any other target with `.setScalar()` calls `.setScalar(value)`. An instance of the target's class calls `.copy(value)` only when the target also has `.set()` (vectors, eulers, quaternions, colors, matrices); resources such as geometries and materials are assigned. Any other value on a target with `.set()` calls `.set(value)` (`color="orange"`). A plain object on a target that is an object (not settable) sets each key with these same rules, one level per key (`shadow={{ mapSize: [1024, 1024] }}`). Anything else is assigned. A prop that becomes `undefined` is left at its last value.
 - Hooks and components never read a prop in their body. Props are read only in a memo or effect compute. In the dev build, a body read of a pending value throws `PENDING_ASYNC_UNTRACKED_READ`. In the production build it suspends silently. The rule keeps both builds the same.
 - `useThree`, `useTime` and `useFrame` throw `trisolid: <name> must be used inside <Canvas>` outside a `Canvas`.
 - Frame step: `timer.update()`, then the `useTime` signal is set and flushed, then `useFrame` callbacks run in ascending priority, then the canvas renders unless a registered callback has priority above 0. In `demand` mode, while at least one owner that called `useTime()` is mounted, the canvas renders every frame. When the last one is disposed, it goes back to rendering only after `invalidate`.
@@ -227,3 +227,4 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 - v3: `ThreeState.timer: Timer` replaces `clock: Clock`; `applyProp` sets other values on `.set()` targets with `.set(value)`; `CanvasTestContext` defaults to `null`. Approved 2026-12-07.
 - v4: Solid-native tree. Components return their objects and parents sync resolved children. One render effect per prop. `useTime` added, with `from: 'mount'`. `ParentContext`, `useParent`, `useObject3D`, `applyProp` and dash paths removed. Approved 2026-12-08.
 - v5: a mounted `useTime()` keeps `demand` mode rendering every frame. Approved 2026-12-08.
+- v6: `.copy()` only on value types with `.set()`; a number on a `Color` is a hex `.set()`. Approved 2026-12-08.
