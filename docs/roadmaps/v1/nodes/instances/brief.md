@@ -1,7 +1,7 @@
 ---
 id: instances
 title: Instances and Instance
-status: active
+status: done
 priority: should
 type: feature
 story:
