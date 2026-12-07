@@ -1,6 +1,6 @@
 ---
 name: core-api
-version: 4
+version: 5
 status: frozen
 audience: public
 approved: 2026-12-08
@@ -207,7 +207,7 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 - Setting a value: an array on a target with `.set()` calls `.set(...value)`. A number on a target with `.setScalar()` calls `.setScalar(value)`. An instance of the target's class calls `.copy(value)`. Any other value on a target with `.set()` calls `.set(value)` (`color="orange"`). A plain object on a target that is an object (not settable) sets each key with these same rules, one level per key (`shadow={{ mapSize: [1024, 1024] }}`). Anything else is assigned. A prop that becomes `undefined` is left at its last value.
 - Hooks and components never read a prop in their body. Props are read only in a memo or effect compute. In the dev build, a body read of a pending value throws `PENDING_ASYNC_UNTRACKED_READ`. In the production build it suspends silently. The rule keeps both builds the same.
 - `useThree`, `useTime` and `useFrame` throw `trisolid: <name> must be used inside <Canvas>` outside a `Canvas`.
-- Frame step: `timer.update()`, then the `useTime` signal is set and flushed, then `useFrame` callbacks run in ascending priority, then the canvas renders unless a registered callback has priority above 0. In `demand` mode, time advances only on frames that render. A mounted `useTime` does not request frames on its own.
+- Frame step: `timer.update()`, then the `useTime` signal is set and flushed, then `useFrame` callbacks run in ascending priority, then the canvas renders unless a registered callback has priority above 0. In `demand` mode, while at least one owner that called `useTime()` is mounted, the canvas renders every frame. When the last one is disposed, it goes back to rendering only after `invalidate`.
 - `useFrame` callbacks are removed when their owner is disposed.
 - `Canvas` disposes the renderer and the default camera's resources on unmount. It does not dispose a renderer from a `gl` factory, a `scene` prop or a camera instance.
 - `frameloop="demand"`: renders only after `invalidate`. `"never"`: renders only on `advance`.
@@ -226,3 +226,4 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 - v2: object binding from the `spike-scene-tree` outcome: one render effect per object, attach once, no prop reads in a body, `Canvas` reads its children with `children()`. Needs approval again.
 - v3: `ThreeState.timer: Timer` replaces `clock: Clock`; `applyProp` sets other values on `.set()` targets with `.set(value)`; `CanvasTestContext` defaults to `null`. Approved 2026-12-07.
 - v4: Solid-native tree. Components return their objects and parents sync resolved children. One render effect per prop. `useTime` added, with `from: 'mount'`. `ParentContext`, `useParent`, `useObject3D`, `applyProp` and dash paths removed. Approved 2026-12-08.
+- v5: a mounted `useTime()` keeps `demand` mode rendering every frame. Approved 2026-12-08.

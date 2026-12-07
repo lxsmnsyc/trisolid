@@ -59,4 +59,6 @@ M: one central module, typing is the hard part.
 
 ## Notes for the worker
 
+- primitives-api v4 changed `PropValue` (adds `NestedProps`). Update the type in `create-component.ts` and add type tests: `shadow={{ mapSize: [2048, 2048], bias: -0.001 }}` compiles, `shadow={{ nope: 1 }}` does not.
+
 - Reapply all props after a rebuild; make sure effects do not leak per rebuild.

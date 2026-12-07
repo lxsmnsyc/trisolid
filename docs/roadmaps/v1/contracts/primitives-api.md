@@ -1,6 +1,6 @@
 ---
 name: primitives-api
-version: 3
+version: 4
 status: frozen
 audience: public
 approved: 2026-12-08
@@ -121,8 +121,12 @@ type SetArgs<V> = V extends { set(...args: infer A): any } ? A : never;
 /** The argument of a one-argument `.set()` overload, such as `ColorRepresentation`. */
 type SingleArg<A> = A extends [infer S] ? S : never;
 type Scalar<V> = V extends { setScalar(scalar: number): any } ? number : never;
-/** The instance, a `.set()` argument tuple, a single `.set()` argument, or a number where `.setScalar()` exists. */
-type PropValue<V> = V | SetArgs<V> | SingleArg<SetArgs<V>> | Scalar<V>;
+/** Writable fields of a nested object, set one key at a time (`shadow={{ mapSize: [1024, 1024] }}`). */
+type NestedProps<V> = V extends object
+  ? { [K in keyof WritableProps<V>]?: WritableProps<V>[K] }
+  : never;
+/** The instance, a `.set()` argument tuple, a single `.set()` argument, a number where `.setScalar()` exists, or a partial object of its writable fields. */
+type PropValue<V> = V | SetArgs<V> | SingleArg<SetArgs<V>> | Scalar<V> | NestedProps<V>;
 
 export type Attach<P = any, S = any> = string | ((parent: P, self: S) => () => void);
 
@@ -142,7 +146,7 @@ export function createComponent<C extends Constructor>(Class: C): Component<Thre
 
 Exports from `src/index.ts`:
 
-- Objects: `Group`, `Mesh`, `Points`, `Line`, `LineSegments`, `LineLoop`, `Sprite`, `InstancedMesh`, `Primitive` (`{ object: Object3D } & Object3DProps`).
+- Objects: `Group`, `Mesh`, `Points`, `Line`, `LineSegments`, `LineLoop`, `Sprite`, `InstancedMesh`, `Primitive` (generic: `<T extends Object3D>(props: { object: T } & Omit<WritableProps<T>, keyof Object3DProps<any>> & Object3DProps<T>)`, so `ref` and every writable field of the object are typed).
 - Cameras: `PerspectiveCamera`, `OrthographicCamera`, both with `makeDefault?: boolean`. A default camera's aspect or frustum follows the canvas size.
 - Lights: `AmbientLight`, `DirectionalLight`, `PointLight`, `SpotLight`, `HemisphereLight`.
 - Geometries: `BufferGeometry`, `BoxGeometry`, `SphereGeometry`, `PlaneGeometry`, `CircleGeometry`, `RingGeometry`, `CylinderGeometry`, `ConeGeometry`, `CapsuleGeometry`, `TorusGeometry`, `TorusKnotGeometry`, `IcosahedronGeometry`, `OctahedronGeometry`, `TetrahedronGeometry`, `DodecahedronGeometry`, `LatheGeometry`, `ExtrudeGeometry`, `ShapeGeometry`, `TubeGeometry`, `EdgesGeometry`, `WireframeGeometry`, `BufferAttribute`.
@@ -172,3 +176,4 @@ Exports from `src/index.ts`:
 - v1: initial.
 - v2: `PropValue` accepts a single `.set()` argument (`color="orange"`) and a number where `.setScalar()` exists. Approved 2026-12-07.
 - v3: components return their instances and parents attach resolved children; nested object props replace dash paths; dotted `attach` paths; `Primitive` replaces a public `useObject3D`. Approved 2026-12-08.
+- v4: nested object props are typed (`NestedProps`); `Primitive` is generic over its object. Approved 2026-12-08.

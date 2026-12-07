@@ -62,4 +62,6 @@ M: many one-line exports, cameras carry the logic.
 
 ## Notes for the worker
 
+- primitives-api v4 makes `Primitive` generic over its object. Update `primitive.tsx` and add type tests: `<Primitive object={new OrbitTarget()} target={[0, 1, 0]} />` compiles for a class with a writable `target: Vector3`, and `ref` gets the object type.
+
 - Keep the list exactly as the contract. Additions need a change request.
