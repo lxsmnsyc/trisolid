@@ -1,7 +1,7 @@
 ---
 name: primitives-api
 version: 2
-status: draft
+status: frozen
 audience: public
 approved: 2026-12-07
 defined_by: core-contract

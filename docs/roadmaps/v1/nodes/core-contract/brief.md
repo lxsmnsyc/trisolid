@@ -1,7 +1,7 @@
 ---
 id: core-contract
 title: Freeze the public types, stubs, barrel and test helpers
-status: active
+status: done
 priority: must
 type: contract
 story:
