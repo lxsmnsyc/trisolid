@@ -1,3 +1,4 @@
+import { flush } from 'solid-js';
 import { Vector3 } from 'three';
 import type { Vector3Like } from '../core/types';
 import { updateWorldMatrices } from './fake-renderer';
@@ -57,6 +58,9 @@ export function firePointer(view: CanvasView, type: PointerEventType, at: Pointe
     event = new MouseEvent(type, init);
   }
   view.state.canvas.dispatchEvent(event);
+
+  // Solid flushes in a microtask, so flush here to apply the handlers' state changes now.
+  flush();
 }
 
 /** Sends `pointerdown`, `pointerup` and `click` at one point. */

@@ -1,0 +1,30 @@
+{
+  "name": "@examples/basic",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "pnpm --filter trisolid build",
+    "dev": "vite",
+    "prebuild": "pnpm --filter trisolid build",
+    "build": "vite build",
+    "preview": "vite preview",
+    "pretest": "pnpm --filter trisolid build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@solidjs/web": "2.0.5",
+    "solid-js": "2.0.5",
+    "three": "^0.187.0",
+    "trisolid": "workspace:*"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@types/node": "^26.6.11",
+    "@types/three": "^0.187.0",
+    "jsdom": "^31.0.1",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

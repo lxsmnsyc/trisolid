@@ -204,6 +204,40 @@ importers:
         specifier: ^7.0.2
         version: 7.0.2
 
+  examples/basic:
+    dependencies:
+      '@solidjs/web':
+        specifier: 2.0.5
+        version: 2.0.5(solid-js@2.0.5)
+      solid-js:
+        specifier: 2.0.5
+        version: 2.0.5
+      three:
+        specifier: ^0.187.0
+        version: 0.187.0
+      trisolid:
+        specifier: workspace:*
+        version: link:../../packages/trisolid
+    devDependencies:
+      '@solidjs/vite-plugin':
+        specifier: ^3.0.1
+        version: 3.0.1(@solidjs/web@2.0.5(solid-js@2.0.5))(solid-js@2.0.5)(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
+      '@types/three':
+        specifier: ^0.187.0
+        version: 0.187.0
+      jsdom:
+        specifier: ^31.0.1
+        version: 31.0.1
+      vite:
+        specifier: ^8.4.1
+        version: 8.4.1(@types/node@26.6.11)(yaml@2.9.1)
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(yaml@2.9.1))
+
   packages/trisolid:
     devDependencies:
       '@solidjs/vite-plugin':

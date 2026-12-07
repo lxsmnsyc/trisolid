@@ -387,7 +387,7 @@ function Model(props: { url: string }) {
 - **List**: a list of URLs returns a list of results.
 - **`extend`**: a third argument `(loader) => void` configures the loader before it loads, such as a Draco decoder path.
 - **Cache**: results are cached per loader class and URL, so two components that ask for the same URL share one request.
-- **Errors**: a failed load is not cached, and the error reaches the nearest `<Errored>`.
+- **Errors**: a failed load is not cached, and the error reaches the nearest `<Errored>`. A failed load needs an `<Errored>` boundary, or the error halts reactivity.
 - **Outside a canvas**: `useLoader` works anywhere. It does not need `useThree`.
 
 ```tsx

@@ -1,7 +1,6 @@
 /**
- * Compile-only copies of the code samples in `packages/trisolid/README.md`. Each sample sits in
- * a function that is never called, because the runtime is still stubs. `tsc --noEmit` checks
- * them. The README imports from `trisolid` and `trisolid/testing`, and this file imports the
+ * Copies of the code samples in `packages/trisolid/README.md`. Most sit in a function that is
+ * never called, so `tsc --noEmit` only type-checks them. The "Testing" sample runs. The README imports from `trisolid` and `trisolid/testing`, and this file imports the
  * same names from `src`.
  */
 // The samples are written for users, so they skip the return types and the void-return style
@@ -13,7 +12,7 @@ import type { ComponentProps } from 'solid-js';
 import { For, Loading, createEffect, createSignal } from 'solid-js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { afterEach, expect, expectTypeOf, it } from 'vitest';
+import { afterEach, describe, expect, expectTypeOf, it } from 'vitest';
 import {
   AmbientLight,
   BoxGeometry,
@@ -408,22 +407,20 @@ it('instancing', () => {
   expectTypeOf(sample).toBeFunction();
 });
 
-it('testing', () => {
-  function sample() {
-    afterEach(cleanup);
+// Sample: "Testing". It runs here as written.
+describe('testing', () => {
+  afterEach(cleanup);
 
-    it('spins and grows on click', () => {
-      const view = renderCanvas(() => <Box name="box" />, {
-        camera: { position: [0, 0, 5] },
-      });
-
-      view.advance(60, 1 / 60); // 60 frames of 1/60 s
-      const box = view.scene.getObjectByName('box')!;
-      expect(box.rotation.x).toBeCloseTo(1);
-
-      click(view, [0, 0, 0]); // pointer at the world origin
-      expect(box.scale.x).toBe(1.5);
+  it('spins and grows on click', () => {
+    const view = renderCanvas(() => <Box name="box" />, {
+      camera: { position: [0, 0, 5] },
     });
-  }
-  expectTypeOf(sample).toBeFunction();
+
+    view.advance(60, 1 / 60); // 60 frames of 1/60 s
+    const box = view.scene.getObjectByName('box')!;
+    expect(box.rotation.x).toBeCloseTo(1);
+
+    click(view, [0, 0, 0]); // pointer at the world origin
+    expect(box.scale.x).toBe(1.5);
+  });
 });
