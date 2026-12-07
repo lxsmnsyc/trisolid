@@ -3,7 +3,7 @@ name: core-api
 version: 1
 status: draft
 audience: public
-approved:
+approved: 2026-12-07
 defined_by: core-contract
 ---
 
