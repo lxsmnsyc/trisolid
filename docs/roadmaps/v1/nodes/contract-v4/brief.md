@@ -43,7 +43,7 @@ Bring the source written by `core-contract` in line with core-api v4 and primiti
 ## Context
 
 - Contracts: `core-api` v4 and `primitives-api` v3 (approved). The Changes sections list what moved.
-- `nodes/core-contract/outcome.md` has the current module layout. `nodes/spike-scene-tree/outcome.md` still holds for effect kinds, body reads and dev/prod differences. Its attach rules are replaced.
+- `nodes/core-contract/outcome.md` has the current module layout. `reviews/spike-scene-tree-outcome.md` still holds for effect kinds, body reads and dev/prod differences. Its attach rules are replaced.
 
 ## Acceptance
 

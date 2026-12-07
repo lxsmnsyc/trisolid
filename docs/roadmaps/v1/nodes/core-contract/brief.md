@@ -46,7 +46,7 @@ Write every type and signature from the four contracts into source, with stub bo
 ## Context
 
 - Contracts: `core-api`, `events-api`, `primitives-api`, `loader-api` in `docs/roadmaps/v1/contracts/`.
-- Spike outcome: `nodes/spike-scene-tree/outcome.md`.
+- Spike outcome: `reviews/spike-scene-tree-outcome.md`.
 
 ## Acceptance
 
