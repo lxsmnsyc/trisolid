@@ -29,13 +29,13 @@ shared: []
 reserves: []
 provides: []
 depends_on:
-  - on: core-contract
+  - on: contract-v4
     kind: contract
     via: core-api
   - on: core-contract
     kind: contract
     via: events-api
-  - on: core-contract
+  - on: contract-v4
     kind: contract
     via: primitives-api
   - on: core-contract

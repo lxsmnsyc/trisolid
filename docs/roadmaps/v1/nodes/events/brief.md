@@ -36,7 +36,7 @@ depends_on:
     via: events-api
   - on: core-runtime
     kind: hard
-    why: tests mount a real Canvas and objects from useObject3D; the stubs throw
+    why: tests mount a real Canvas and objects bound by bindProps; the stubs throw
 ---
 
 # Raycast pointer events

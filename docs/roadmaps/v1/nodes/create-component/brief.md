@@ -29,19 +29,19 @@ shared: []
 reserves: []
 provides: []
 depends_on:
-  - on: core-contract
+  - on: contract-v4
     kind: contract
     via: primitives-api
   - on: core-runtime
     kind: hard
-    why: Object3D classes go through useObject3D and the tests mount a real Canvas
+    why: it builds on bindProps and syncChildren, and the tests mount a real Canvas
 ---
 
 # createComponent, attach, args and disposal
 
 ## Goal
 
-Implement `createComponent(Class)`: `Object3D` classes go through `useObject3D`; other classes attach to the parent through `attach` (defaults for geometry and material, string paths, function form). Rebuild on `args` change, set every other prop with `applyProp`, dispose created resources unless `dispose={false}`, provide `ParentContext` for children.
+Implement `createComponent(Class)` on primitives-api v3: build the instance from `args` in a memo and return it (a change returns a new instance and disposes the old one after the swap), bind every other prop with `bindProps`, sync children with `syncChildren`, record `attach` in the internal attach `WeakMap`, dispose created resources unless `dispose={false}`.
 
 ## Context
 

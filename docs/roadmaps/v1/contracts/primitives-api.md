@@ -3,8 +3,8 @@ name: primitives-api
 version: 3
 status: draft
 audience: public
-approved:
-defined_by: core-contract
+approved: 2026-12-08
+defined_by: contract-v4
 ---
 
 # Contract: primitives-api
@@ -171,4 +171,4 @@ Exports from `src/index.ts`:
 
 - v1: initial.
 - v2: `PropValue` accepts a single `.set()` argument (`color="orange"`) and a number where `.setScalar()` exists. Approved 2026-12-07.
-- v3: components return their instances and parents attach resolved children; nested object props replace dash paths; dotted `attach` paths; `Primitive` replaces a public `useObject3D`. Needs approval.
+- v3: components return their instances and parents attach resolved children; nested object props replace dash paths; dotted `attach` paths; `Primitive` replaces a public `useObject3D`. Approved 2026-12-08.

@@ -29,7 +29,7 @@ shared: []
 reserves: []
 provides: []
 depends_on:
-  - on: core-contract
+  - on: contract-v4
     kind: contract
     via: primitives-api
   - on: core-contract

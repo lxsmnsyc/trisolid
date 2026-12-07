@@ -3,8 +3,8 @@ name: core-api
 version: 4
 status: draft
 audience: public
-approved:
-defined_by: core-contract
+approved: 2026-12-08
+defined_by: contract-v4
 ---
 
 # Contract: core-api
@@ -63,7 +63,8 @@ The scene tree, the canvas, the frame loop and the hook every object component i
   - `Canvas.onPointerMissed`: see events-api. Declared here because `CanvasProps` lives here.
   - `Canvas.class`, `Canvas.style`: size and place the wrapper div, which fills its parent.
   - `useThree()`: reads renderer, scene, camera, size and the loop controls anywhere under `Canvas`. Each field is reactive on its own.
-  - `useTime()`: elapsed seconds as an accessor, updated once per rendered frame. Animation becomes a binding (`rotation={[0, time(), 0]}`), so only the props that read it update each frame.
+  - `useTime()`: elapsed seconds as an accessor, updated once per rendered frame. Animation becomes a binding (`rotation={[0, time(), 0]}`), so only the props that read it update each frame. Canvas time by default, so separate components stay in sync.
+  - `useTime({ from: 'mount' })`: seconds since the calling component mounted, for animations that should start at zero when they appear.
   - `useFrame(callback, priority)`: escape hatch for work that should not go through reactivity, such as stepping thousands of particles. `priority` orders callbacks. A callback with priority above 0 takes over rendering, so effect composers can render the frame themselves.
   - `invalidate(frames)`: requests a frame in `demand` mode. Prop bindings call it automatically.
   - `ThreeState.timer`, `dpr`, `advance`: the frame timer, the clamped pixel ratio, and a manual frame step for `frameloop="never"` and tests.
@@ -172,7 +173,11 @@ export function useThree(): ThreeState;
 export function useFrame(callback: FrameCallback, priority?: number): void;
 export function invalidate(frames?: number): void; // invalidates every mounted Canvas
 /** Elapsed seconds of the canvas timer, updated once per rendered frame. */
-export function useTime(): Accessor<number>;
+export interface UseTimeOptions {
+  /** `canvas` (default): seconds since the canvas started. `mount`: seconds since the caller mounted. */
+  from?: 'canvas' | 'mount';
+}
+export function useTime(options?: UseTimeOptions): Accessor<number>;
 ```
 
 ## Internal interface
@@ -220,4 +225,4 @@ export function connectEvents(state: ThreeState, props: Pick<CanvasProps, 'onPoi
 - v1: initial.
 - v2: object binding from the `spike-scene-tree` outcome: one render effect per object, attach once, no prop reads in a body, `Canvas` reads its children with `children()`. Needs approval again.
 - v3: `ThreeState.timer: Timer` replaces `clock: Clock`; `applyProp` sets other values on `.set()` targets with `.set(value)`; `CanvasTestContext` defaults to `null`. Approved 2026-12-07.
-- v4: Solid-native tree. Components return their objects and parents sync resolved children. One render effect per prop. `useTime` added. `ParentContext`, `useParent`, `useObject3D`, `applyProp` and dash paths removed. Needs approval.
+- v4: Solid-native tree. Components return their objects and parents sync resolved children. One render effect per prop. `useTime` added, with `from: 'mount'`. `ParentContext`, `useParent`, `useObject3D`, `applyProp` and dash paths removed. Approved 2026-12-08.

@@ -1,6 +1,6 @@
 ---
 id: core-runtime
-title: Canvas, frame loop, useThree, useObject3D and applyProp
+title: Canvas, frame loop, useThree, useTime, prop bindings and child sync
 status: todo
 priority: must
 type: feature
@@ -26,41 +26,43 @@ owns:
   - packages/trisolid/src/core/canvas.tsx
   - packages/trisolid/src/core/loop.ts
   - packages/trisolid/src/core/use-three.ts
-  - packages/trisolid/src/core/object3d.ts
-  - packages/trisolid/src/core/apply-prop.ts
+  - packages/trisolid/src/core/use-time.ts
+  - packages/trisolid/src/core/bind-props.ts
+  - packages/trisolid/src/core/sync-children.ts
   - packages/trisolid/test/core/**
 shared: []
 reserves: []
 provides: []
 depends_on:
-  - on: core-contract
+  - on: contract-v4
     kind: contract
     via: core-api
 ---
 
-# Canvas, frame loop, useThree, useObject3D and applyProp
+# Canvas, frame loop, useThree, useTime, prop bindings and child sync
 
 ## Goal
 
-Implement the runtime of `core-api`: `Canvas` (wrapper div, renderer and default camera, `ResizeObserver` sizing with clamped DPR, three frameloop modes, disposal), `useThree`, `useFrame` (priority order and render takeover), `invalidate`, `useParent`, the internal `ThreeInternalsContext.setDefaultCamera`, `useObject3D` (create once, attach, reactive common props, `ref`, detach on cleanup) and `applyProp`.
+Implement the runtime of core-api v4: `Canvas` (wrapper div, renderer and default camera, sizing with clamped DPR, the three frameloop modes, disposal, syncing its resolved children into the scene), `useThree`, `useTime` (canvas and mount modes), `useFrame` (priority order and render takeover), `invalidate`, the internal `setDefaultCamera` and `CanvasTestContext`, `bindProps` (one render effect per prop, the setting rules, nested object props, `invalidate` after each apply) and `syncChildren` (resolve children, add and remove `Object3D`s, put other instances in their attach slot).
 
 ## Context
 
-- Contract: `core-api`, including its Internal interface and Behavior sections.
-- Spike outcome: `nodes/spike-scene-tree/outcome.md` decides the effect kind used for props and how `Canvas` evaluates children.
-- `Canvas` calls `connectEvents(state, props)` from `src/events/connect.ts`; `useObject3D` passes event props to `useEvents` from `src/events/use-events.ts`. Both are no-op stubs until `events` lands.
+- Contract: `core-api` v4 (Behavior is the spec). `primitives-api` v3 for attach slots and dotted paths, which `syncChildren` reads from the internal attach `WeakMap`.
+- `nodes/contract-v4/outcome.md`: the returned-tree test results and the module layout.
+- `bindProps` passes event props to `useEvents` from `src/events/use-events.ts`; `Canvas` calls `connectEvents`. Both are no-op stubs until `events` lands.
 
 ## Acceptance
 
 - [ ] The `core.test.tsx` contract tests pass (turn their `it.todo` into tests).
-- [ ] Property tests with fast-check for `applyProp`: any tuple, number or instance value leaves the target equal to the input; dash paths reach nested values.
+- [ ] Property tests with fast-check for the setting rules in `bindProps`: any tuple, number, string color or instance value leaves the target equal to the input; nested object props reach nested values.
+- [ ] A model test with fast-check for `syncChildren`: random sequences of add, remove and reorder leave `object.children` holding exactly the resolved set.
 - [ ] `CanvasTestContext` (core-api Internal interface) replaces `ResizeObserver` sizing and the rAF loop when provided.
 - [ ] Unmount stops the loop and disposes only what `Canvas` created.
 - [ ] Fast check passes: `pnpm --filter trisolid test && pnpm --filter trisolid typecheck`
 
 ## Sizing
 
-L: one high (blast radius: every other node builds on it). Merged from two nodes because `useObject3D` cannot be tested without a real `Canvas`.
+L: one high (blast radius: every other node builds on it).
 
 ## Notes for the worker
 
