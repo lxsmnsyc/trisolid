@@ -1,6 +1,6 @@
 ---
 name: testing-api
-version: 1
+version: 2
 status: frozen
 audience: public
 approved: 2026-12-07
@@ -40,7 +40,7 @@ The `trisolid/testing` subpath: run trisolid scenes in jsdom (vitest, jest) with
     expect(view.scene.getObjectByName('box')!.rotation.y).toBeCloseTo(10 / 60);
 
     click(view, [0, 0, 0]); // pointer at the world origin
-    expect(view.renderer.renderCount).toBe(12);
+    expect(view.renderer.renderCount).toBe(10); // firePointer and click draw no frame
   });
   ```
 
@@ -50,7 +50,7 @@ The `trisolid/testing` subpath: run trisolid scenes in jsdom (vitest, jest) with
   - `options.width`, `options.height`: the canvas size, which sets camera aspect and pointer projection. Default 800 by 600.
   - `options` rest: any `CanvasProps` except `children` and `gl`, so tests cover `frameloop`, `camera`, `dpr` and `onPointerMissed`.
   - `view.state` and the shortcuts `view.scene`, `view.camera`: what assertions read.
-  - `view.renderer`: the fake renderer, whose `renderCount` shows how many frames were drawn, for `frameloop="demand"` tests.
+  - `view.renderer`: the fake renderer, whose `renderCount` shows how many frames were drawn. `advance` always draws a frame, whatever `frameloop` is, so `renderCount` counts `advance` steps; it does not show whether a `demand` canvas scheduled a frame.
   - `view.advance(frames, delta)`: runs the frame loop by hand with a fixed delta, so animation tests are exact.
   - `view.resize(width, height)`: tests resize handling and camera aspect.
   - `view.unmount()` and `cleanup()`: unmount one view, or every view, after each test.
@@ -128,3 +128,4 @@ export function click(view: CanvasView, at: PointerTarget): void;
 ## Changes
 
 - v1: initial.
+- v2: usage example counts 10 renders; `advance` always draws, so `renderCount` does not test demand scheduling. Fixes from the testing review, 2026-12-08.
