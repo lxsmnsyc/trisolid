@@ -25,4 +25,4 @@ depends_on:
 
 ## Goal
 
-`useGLTF` (with optional Draco and Meshopt decoders from `three/addons`) and `useTexture` (single, list or record of URLs, color space set for color maps) built on `useLoader`, with `preload`.
+`useGLTF` and `useTexture` as thin wrappers over `useLoader` that accept a URL or an `Asset`. `useGLTF` sets up the optional Draco and Meshopt decoders from `three/addons`; `useTexture` takes a single value, a list or a record, and sets the color space for color maps. Both have `preload`.

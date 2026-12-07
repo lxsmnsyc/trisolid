@@ -70,7 +70,7 @@ M: many small type files, no logic, but every later node builds on it.
   - `primitives/create-component.ts`: `create-component`.
   - `primitives/catalog.ts` (re-exports `cameras.tsx` and `primitive.tsx`): `primitives-catalog`.
   - `primitives/instances.tsx`: `instances`.
-  - `loader/use-loader.ts`: `use-loader`.
+  - `loader/use-loader.ts`, `loader/asset.ts`: `use-loader`.
 - `test/helpers/render-canvas.tsx` mounts the real `Canvas` with the fake renderer, so it works once `core-runtime` lands. Contract tests that need it stay `it.todo` until then.
 - No changesets before the first publish (repo-setup: the first release has none).
 - Types must match the contracts exactly. A needed change goes in a change request.

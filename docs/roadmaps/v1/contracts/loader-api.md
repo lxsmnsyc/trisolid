@@ -33,6 +33,13 @@ Loading assets through any Three loader as async reactive values that work with 
 
   const textures = useLoader(TextureLoader, ['/albedo.png', '/normal.png']);
   useLoader.preload(GLTFLoader, '/robot.glb');
+
+  // asset handles: a loader and a URL in one value, usable from any module
+  import robotUrl from './robot.glb?url'; // plain Vite URL import
+  export const robot = asset(GLTFLoader, robotUrl);
+
+  const gltf = useLoader(robot);
+  useLoader.preload(robot);
   ```
 
 - **Follows**: React Three Fiber's `useLoader`, including `preload` and `clear`. Differs: it returns an accessor backed by an async memo, so Solid 2.0's `<Loading>` handles the pending state, instead of a suspense cache that throws promises.
@@ -43,9 +50,13 @@ Loading assets through any Three loader as async reactive values that work with 
   - The accessor: reading it inside a `<Loading>` boundary shows the fallback until the asset arrives, the Solid 2.0 way.
   - `preload`: starts a download before the component mounts.
   - `clear`: drops a cache entry so the next read loads it again.
+  - `asset(Loader, url, extend?)`: binds a loader to a URL so a module can export a ready-to-load value. It is the runtime half of the 0.2 Vite plugin (`import robot from './robot.glb?three'` compiles to an `asset()` call), and works with any bundler's URL imports without the plugin.
+  - Handle overloads of `useLoader`, `preload` and `clear`: take an `Asset` or a list of them instead of a loader and URL.
 - **Left out**:
   - Progress callbacks. Add with a separate `useProgress` when a loading screen needs it.
   - Disposal of loaded assets. The cache keeps them for reuse, and `clear` hands them back to the user.
+  - Top-level `await` loading in modules. It blocks the module graph and skips `<Loading>`.
+  - The Vite plugin. It is the `vite-plugin` node in 0.2.
 
 ## Interface
 
@@ -60,7 +71,20 @@ export type LoaderClass<T> = new (...args: any[]) => LoaderLike<T>;
 type Result<L> = L extends LoaderClass<infer T> ? T : never;
 type Input = string | string[];
 
+export interface Asset<T> {
+  readonly url: string;
+  readonly Loader: LoaderClass<T>;
+  readonly extend?: (loader: LoaderLike<T>) => void;
+}
+export function asset<L extends LoaderClass<any>>(
+  Loader: L,
+  url: string,
+  extend?: (loader: InstanceType<L>) => void,
+): Asset<Result<L>>;
+
 export interface UseLoader {
+  <T>(input: Asset<T> | Accessor<Asset<T>>): Accessor<T>;
+  <T>(input: Asset<T>[] | Accessor<Asset<T>[]>): Accessor<T[]>;
   <L extends LoaderClass<any>, I extends Input>(
     Loader: L,
     input: I | Accessor<I>,
@@ -68,6 +92,8 @@ export interface UseLoader {
   ): Accessor<I extends string[] ? Result<L>[] : Result<L>>;
   preload<L extends LoaderClass<any>>(Loader: L, input: Input, extend?: (loader: InstanceType<L>) => void): void;
   clear<L extends LoaderClass<any>>(Loader: L, input: Input): void;
+  preload(input: Asset<any> | Asset<any>[]): void;
+  clear(input: Asset<any> | Asset<any>[]): void;
 }
 
 /** Built as `Object.assign(function useLoader() {...}, { preload, clear })`, no namespace merge. */
@@ -76,7 +102,7 @@ export const useLoader: UseLoader;
 
 ## Behavior
 
-- One loader instance per `Loader` class and `extend` function, shared across calls.
+- One loader instance per `Loader` class and `extend` function, shared across calls. `asset()` with the same three arguments shares the same cache entry as the loader-and-URL form.
 - Results are cached per `Loader` class and URL. Two components asking for the same URL share one request and one result.
 - A failed load is not cached. The error reaches the nearest `<Errored>` boundary.
 - `useLoader` works outside a `Canvas`. It needs no `useThree`.
@@ -87,8 +113,8 @@ export const useLoader: UseLoader;
 
 ## Contract tests
 
-`packages/trisolid/test/contract/loader.test.tsx`: a fake loader class with a controllable promise. Checks the `<Loading>` fallback then content, cache sharing, URL change, `preload`, `clear`, and errors reaching `<Errored>`.
+`packages/trisolid/test/contract/loader.test.tsx`: a fake loader class with a controllable promise. Checks the `<Loading>` fallback then content, cache sharing (also between a handle and the loader-and-URL form), URL change, `preload`, `clear`, and errors reaching `<Errored>`.
 
 ## Changes
 
-- v1: initial.
+- v1: initial, with asset handles (added before approval, 2026-12-07).

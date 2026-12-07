@@ -23,6 +23,7 @@ added:
 spent:
 owns:
   - packages/trisolid/src/loader/use-loader.ts
+  - packages/trisolid/src/loader/asset.ts
   - packages/trisolid/test/loader/**
 shared: []
 reserves: []
@@ -37,7 +38,7 @@ depends_on:
 
 ## Goal
 
-Implement `useLoader`, `useLoader.preload` and `useLoader.clear` with an async memo, a per-class and per-URL cache, shared loader instances, and errors that reach `<Errored>`.
+Implement `asset()`, `useLoader` (loader-and-URL and handle forms), `useLoader.preload` and `useLoader.clear` with an async memo, a per-class and per-URL cache, shared loader instances, and errors that reach `<Errored>`.
 
 ## Context
 
