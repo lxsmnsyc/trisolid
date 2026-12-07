@@ -1,7 +1,7 @@
 ---
 id: create-component
 title: createComponent, attach, args and disposal
-status: active
+status: done
 priority: must
 type: feature
 story:
