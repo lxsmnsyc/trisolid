@@ -49,7 +49,7 @@ Implement `createComponent(Class)` on primitives-api v3: build the instance from
 
 ## Acceptance
 
-- [ ] The attach, args, dash path and dispose cases in `test/contract/primitives.test.tsx` pass.
+- [ ] The attach (defaults, dotted paths, function form), args rebuild, nested object prop and dispose cases in `test/contract/primitives.test.tsx` pass.
 - [ ] The type tests listed in the primitives-api Contract tests section pass (`expectTypeOf` or `// @ts-expect-error`).
 - [ ] Fast check passes: `pnpm --filter trisolid test && pnpm --filter trisolid typecheck`
 

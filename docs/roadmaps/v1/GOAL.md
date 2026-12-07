@@ -54,7 +54,7 @@ One npm package, `trisolid`, with subpath exports. Approved 2026-12-07.
 | `trisolid/vite`          | Vite plugin                                    | Node, `.js`, no JSX | `vite-plugin`                             |
 | `trisolid/vite-env`      | `*.ext?three` module types                     | `.d.ts` only        | `vite-plugin`                             |
 
-- Every browser entry is in one tsdown build, so core is one shared chunk and `ParentContext` exists once. Entries import core through relative paths, never `trisolid`.
+- Every browser entry is in one tsdown build, so core is one shared chunk and `ThreeContext` and `ThreeInternalsContext` exist once. Entries import core through relative paths, never `trisolid`.
 - `vite` has its own tsdown config targeting Node, and pulls in no `three` or `solid-js` at runtime. `vite` is an optional peer dependency, for types only.
 - Top-level `createComponent(...)` calls carry `/* @__PURE__ */`, so unused primitives are dropped from app bundles.
 - Events, primitives, `Instances` and the loader stay in the main entry. They tree-shake, and moving events out would make a forgotten opt-in fail silently.
