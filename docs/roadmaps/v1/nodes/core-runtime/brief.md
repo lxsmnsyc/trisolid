@@ -1,7 +1,7 @@
 ---
 id: core-runtime
 title: Canvas, frame loop, useThree, useTime, prop bindings and child sync
-status: todo
+status: active
 priority: must
 type: feature
 story:

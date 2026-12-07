@@ -1,7 +1,7 @@
 ---
 id: readme
 title: README for the package and the repo
-status: todo
+status: active
 priority: should
 type: docs
 story:
