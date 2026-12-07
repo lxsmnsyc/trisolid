@@ -22,6 +22,7 @@ gate: false
 added:
 spent:
 owns:
+  - packages/trisolid/test/contract/instances.test.tsx
   - packages/trisolid/src/primitives/instances.tsx
   - packages/trisolid/test/primitives/instances*
 shared: []

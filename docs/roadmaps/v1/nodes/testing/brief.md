@@ -22,6 +22,7 @@ gate: false
 added: 2026-12-07
 spent:
 owns:
+  - packages/trisolid/test/contract/testing.test.tsx
   - packages/trisolid/src/testing/**
   - packages/trisolid/test/testing/**
   - packages/trisolid/test/helpers/**
@@ -53,7 +54,7 @@ Implement the `trisolid/testing` subpath from `testing-api`: `createFakeRenderer
 ## Acceptance
 
 - [ ] `test/contract/testing.test.tsx` passes.
-- [ ] `test/helpers/` re-exports from `src/testing` with no copies left, and the whole suite still passes.
+- [ ] `test/helpers/` re-exports from `src/testing`. Test-only extras (call records such as `setSizeCalls`, `disposed`) stay in `test/helpers` as an extension of the public `FakeRenderer`, not in `src/testing`. The whole suite still passes.
 - [ ] Fast check passes: `pnpm --filter trisolid test && pnpm --filter trisolid typecheck`
 
 ## Sizing

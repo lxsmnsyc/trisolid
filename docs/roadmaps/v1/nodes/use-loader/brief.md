@@ -22,6 +22,7 @@ gate: false
 added:
 spent:
 owns:
+  - packages/trisolid/test/contract/loader.test.tsx
   - packages/trisolid/src/loader/use-loader.ts
   - packages/trisolid/src/loader/asset.ts
   - packages/trisolid/test/loader/**

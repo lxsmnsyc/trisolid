@@ -22,6 +22,7 @@ gate: false
 added:
 spent:
 owns:
+  - packages/trisolid/test/contract/core.test.tsx
   - packages/trisolid/src/core/canvas.tsx
   - packages/trisolid/src/core/loop.ts
   - packages/trisolid/src/core/use-three.ts
@@ -62,6 +63,8 @@ Implement the runtime of `core-api`: `Canvas` (wrapper div, renderer and default
 L: one high (blast radius: every other node builds on it). Merged from two nodes because `useObject3D` cannot be tested without a real `Canvas`.
 
 ## Notes for the worker
+
+- Canvas tests use `test/helpers/fake-renderer.ts`, which records `setSize`, `setPixelRatio` and `dispose` calls beyond the public `FakeRenderer`. Do not edit `test/helpers/`; it belongs to `testing`.
 
 - Read props only in the compute half of an effect. Never write to Three objects in compute.
 - `ThreeState` is reactive: back `size`, `dpr`, `camera`, `frameloop` with signals or a store.

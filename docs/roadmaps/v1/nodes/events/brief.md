@@ -22,6 +22,7 @@ gate: false
 added:
 spent:
 owns:
+  - packages/trisolid/test/contract/events.test.tsx
   - packages/trisolid/src/events/use-events.ts
   - packages/trisolid/src/events/connect.ts
   - packages/trisolid/src/events/registry.ts

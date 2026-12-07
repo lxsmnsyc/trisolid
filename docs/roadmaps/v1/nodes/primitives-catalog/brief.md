@@ -22,6 +22,7 @@ gate: false
 added:
 spent:
 owns:
+  - packages/trisolid/test/contract/catalog.test.tsx
   - packages/trisolid/src/primitives/catalog.ts
   - packages/trisolid/src/primitives/cameras.tsx
   - packages/trisolid/src/primitives/primitive.tsx
