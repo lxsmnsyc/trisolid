@@ -1,47 +1,33 @@
-# Change request: core-api v2 to v3
+# Change request: core-api v5 to v6
 
-- From node: core-contract
-- Status: accepted
+- From node: core-runtime
+- Status: open
+
+The previous request in this file (v2 to v3, accepted 2026-12-07) is in git history at `8d1644a`.
 
 ## Problem
 
-Three items. Item 1 is internal and has a local adaptation. Items 2 and 3 are public and are in source unchanged.
+Two setting rules in Behavior give wrong results on real three classes. Both are implemented with a local fix. The third item is about where the `useTime` signal lives.
 
-1. **`CanvasTestContext` cannot be read as `undefined`.** The internal interface types it `Context<CanvasTestHooks | undefined>`, so a `Canvas` outside `trisolid/testing` would read `undefined`. In Solid 2.0.5, `useContext` throws `ContextNotFoundError` whenever the value is `undefined`. `getContext` in `@solidjs/signals/dist/prod/core/context.js` falls back to `defaultValue` and throws when that is `undefined` too. `createContext(undefined)` is the no-default form. So every `Canvas` outside a test would throw.
-2. **`ThreeState.clock: Clock` uses a deprecated class.** `Clock` is deprecated since three r183. `three` 0.187 `src/core/Clock.js` calls `warn('Clock: This module has been deprecated. Please use THREE.Timer instead.')` in its constructor, so every `Canvas` would log a warning. `pnpm lint` reports `typescript(no-deprecated)` on the field. `Timer` is exported from `three` core in 0.187 (`@types/three` `src/Three.Core.d.ts`).
-3. **`applyProp` has no rule for a single value on a target with `.set()`.** The rules cover arrays, numbers and same-class instances. `applyProp(material, 'color', 'orange')` falls to "Otherwise: assignment" and replaces the `Color` with a string. This is the runtime side of `contracts/primitives-api.change-request.md`.
+1. **`.copy()` on any instance of the target's class writes into objects the user passed in.** The rule says "An instance of the target's class calls `.copy(value)`". `BufferGeometry` and `Material` have `copy()`. With `<Mesh geometry={a}>`, a later change to `geometry={b}` makes `mesh.geometry` equal to `a`, and `b` is an instance of `a`'s class. The rule calls `a.copy(b)`, which overwrites the user's geometry `a` with the data of `b`. primitives-api says objects passed as props are never modified or disposed.
+2. **A number on a `Color` calls `setScalar`.** `Color` has `setScalar(scalar)` in three 0.187 (`src/math/Color.js`), which sets `r`, `g` and `b` to the same gray level. The rule "A number on a target with `.setScalar()` calls `.setScalar(value)`" turns `color={0xff0000}` into a gray of 16711680. React Three Fiber skips `setScalar` for colors for this reason.
+3. **`ThreeInternals.time`.** The `core-runtime` brief asks to add a `time` field to `ThreeInternals`. `test/contract/types.test.ts` (frozen) pins `ThreeInternals` to exactly `{ setDefaultCamera(camera: Camera): () => void }`, so adding the field fails `tsc`.
 
 ## Proposed change
 
-1. Internal interface, `src/core/context.ts`:
-
-   ```ts
-   /** `null` outside `trisolid/testing`. */
-   export const CanvasTestContext: Context<CanvasTestHooks | null>; // createContext<CanvasTestHooks | null>(null)
-   ```
-
-2. `ThreeState`, `src/core/types.ts`: replace `readonly clock: Clock` with `readonly timer: Timer`, or keep the name `clock` with type `Timer`. Both need the orchestrator's choice. `testing-api` says "`state.clock` advances by the same total", so that line changes with it. The peer range `three >=0.170.0` must cover the release where `Timer` moved into core. This node did not check which release that was.
-3. `applyProp` doc block, after the `.setScalar` rule:
-
-   ```ts
-   /**
-    * Target property has `.set()` and value is neither an array, a number nor an instance of
-    * the same class: `.set(value)` (`color="orange"`).
-    */
-   ```
+1. Behavior, setting a value: "An instance of the target's class calls `.copy(value)` when the target also has `.set()` (vectors, eulers, quaternions, colors, matrices). On other targets, such as a geometry or a material, the value is assigned."
+2. Behavior, setting a value: "A number on a target with `.setScalar()` calls `.setScalar(value)`, except on a `Color`, where it calls `.set(value)` as a hex value."
+3. No contract change. The `useTime` signal stays on the internal frame loop in `src/core/loop.ts`, read with `useFrameLoop(name)`. `ThreeInternals` keeps only `setDefaultCamera`. If the orchestrator prefers the field, `types.test.ts` must change with it.
 
 ## Affected nodes
 
-- `core-runtime`: reads `CanvasTestContext`, creates the clock, implements `applyProp`.
-- `testing`: provides `CanvasTestContext`, and its `advance` behavior names `state.clock`.
-- `create-component`: relies on `applyProp` for color props.
+- `create-component`: relies on the setting rules for every prop, `geometry` and `material` props included.
+- `primitives-catalog`: color props on lights and materials.
+- `instances`: `Instance` `color` prop.
 
 ## Workaround in place
 
-- Item 1: `src/core/context.ts` declares `CanvasTestContext: Context<CanvasTestHooks | null>`, created with `createContext<CanvasTestHooks | null>(null)`. It is internal, so no exported type changes. `test/helpers/render-canvas.tsx` provides it.
-- Item 2: `ThreeState.clock: Clock` is in source as the contract says, with `// oxlint-disable-next-line typescript/no-deprecated`.
-- Item 3: the `applyProp` doc block is the contract's text unchanged.
+- Items 1 and 2 are in `src/core/bind-props.ts` (`setProp`) and covered by `test/contract/core.test.tsx` and `test/core/bind-props.test.ts`.
+- Item 3: `FrameLoop.time` and `FrameLoop.holdTime` in `src/core/loop.ts`.
 
 ## Decision
-
-Accepted 2026-12-07; three peer set to >=0.187.0.
