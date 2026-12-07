@@ -1,7 +1,7 @@
 ---
 id: readme-v2
 title: README samples for nested props, generic Primitive and demand-mode time
-status: todo
+status: active
 priority: should
 type: docs
 milestone: '0.1'
