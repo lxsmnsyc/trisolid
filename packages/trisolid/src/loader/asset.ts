@@ -1,4 +1,5 @@
-import { throwNotImplemented } from '../not-implemented';
+// The handle is untyped inside, and the signature gives callers its types.
+/* oxlint-disable typescript/no-unsafe-type-assertion, typescript/no-unsafe-return */
 import type { Asset, LoaderClass, Result } from './use-loader';
 
 /**
@@ -7,9 +8,11 @@ import type { Asset, LoaderClass, Result } from './use-loader';
  */
 // oxlint-disable-next-line import/prefer-default-export
 export function asset<L extends LoaderClass<any>>(
-  _Loader: L,
-  _url: string,
-  _extend?: (loader: InstanceType<L>) => void,
+  Loader: L,
+  url: string,
+  extend?: (loader: InstanceType<L>) => void,
 ): Asset<Result<L>> {
-  return throwNotImplemented('asset');
+  // `extend` takes the concrete loader type. The handle only needs it as a loader.
+  const handle: Asset<any> = { url, Loader, extend: extend as Asset<any>['extend'] };
+  return handle;
 }
