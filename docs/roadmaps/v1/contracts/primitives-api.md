@@ -52,7 +52,7 @@ The ready-made components and the generic factory they are made with. Used by `c
   <Instances limit={1000}>
     <BoxGeometry />
     <MeshStandardMaterial />
-    <For each={items()}>{(item) => <Instance position={item().position} color={item().color} />}</For>
+    <For each={items()}>{(item) => <Instance position={item.position} color={item.color} />}</For>
   </Instances>
   ```
 
