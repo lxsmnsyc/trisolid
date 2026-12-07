@@ -1,0 +1,63 @@
+---
+id: primitives-catalog
+title: Named object, camera, light, geometry and material components
+status: todo
+priority: must
+type: feature
+story:
+early: false
+outline: false
+milestone: 0.1
+target:
+ship: auto
+land: auto
+size: M
+risk: low
+spike: false
+hypothesis:
+verify: 
+exclusive: []
+fulfilled_by:
+gate: false
+added:
+spent:
+owns:
+  - packages/trisolid/src/primitives/catalog.ts
+  - packages/trisolid/src/primitives/cameras.tsx
+  - packages/trisolid/src/primitives/primitive.tsx
+  - packages/trisolid/test/primitives/catalog*
+shared: []
+reserves: []
+provides: []
+depends_on:
+  - on: core-contract
+    kind: contract
+    via: primitives-api
+  - on: create-component
+    kind: hard
+    why: every named export is built with createComponent and must render in tests
+---
+
+# Named object, camera, light, geometry and material components
+
+## Goal
+
+Export every named component listed in `primitives-api` through `createComponent`, plus `Primitive` and `makeDefault` on cameras (default camera swap and restore, aspect or frustum follows canvas size).
+
+## Context
+
+- Contract: `primitives-api` export list. `makeDefault` uses `ThreeInternalsContext.setDefaultCamera` from core-api's Internal interface.
+
+## Acceptance
+
+- [ ] Every name in the contract export list is exported and renders under `Canvas`.
+- [ ] `makeDefault` swap and restore test passes; `Primitive` never disposes its object.
+- [ ] Fast check passes: `pnpm --filter trisolid test && pnpm --filter trisolid typecheck`
+
+## Sizing
+
+M: many one-line exports, cameras carry the logic.
+
+## Notes for the worker
+
+- Keep the list exactly as the contract. Additions need a change request.
