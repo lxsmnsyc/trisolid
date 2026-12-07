@@ -94,3 +94,12 @@ With option a, every prop change re-runs the parent provider's `flatten`, which 
 
 - Estimated S, actual S.
 - Risk estimated low, measured medium. The tree works, but the `Loading` results change four `core-api` behavior lines and add one required design choice.
+
+## Addendum (orchestrator, after the gate review)
+
+The user asked whether a pending read in an effect compute makes `Loading` pending, since DOM bindings render through effects. `test/spike/effect-kind.test.tsx` checks both effect kinds with the read only in the compute and the attach in the apply:
+
+- `createEffect`: no fallback. The scene stays empty while pending, as the earlier answer said.
+- `createRenderEffect`: the boundary shows its fallback, holds the apply until the data lands, then removes the fallback and attaches the named object. A render effect is an observer of the render frame, and `notify` in `@solidjs/signals` routes its pending state to the nearest boundary.
+
+This replaces options a, a' and b. One render effect per object reads the parent and every prop in its compute, and attaches and applies them in its apply. The component returns `null`. The earlier claim that "`createRenderEffect` is not held by a pending `Loading`" holds only when the pending read is somewhere other than that effect's own compute.
