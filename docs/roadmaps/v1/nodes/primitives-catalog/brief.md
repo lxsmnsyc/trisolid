@@ -1,7 +1,7 @@
 ---
 id: primitives-catalog
 title: Named object, camera, light, geometry and material components
-status: todo
+status: active
 priority: must
 type: feature
 story:
