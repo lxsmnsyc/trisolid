@@ -1,7 +1,7 @@
 ---
 id: contract-v4
 title: Move the frozen code to core-api v4 and primitives-api v3
-status: active
+status: done
 priority: must
 type: contract
 story:
