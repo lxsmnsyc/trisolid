@@ -18,7 +18,7 @@ release:
 
 ## Outcome
 
-`trisolid` is a Solid 2.0 library of composable Three.js (WebGL) primitives with no custom renderer. `<Canvas>` is the only part that renders DOM. Every 3D component returns nothing, adds its object to the parent `Object3D` it reads from context, and removes it on cleanup. Every component is a thin wrapper over a hook, so the same logic works without JSX. 0.1 ships the core, pointer events, primitives and `useLoader`. 0.2 ships `trisolid/extras/*`.
+`trisolid` is a Solid 2.0 library of composable Three.js (WebGL) primitives with no custom renderer. `<Canvas>` is the only part that renders DOM. Every 3D component returns its object, the way a DOM component returns its element. A parent syncs the children it resolves to, in order, and each prop is its own render effect. Animation reads `useTime()`. 0.1 ships the core, pointer events, primitives and `useLoader`. 0.2 ships `trisolid/extras/*`.
 
 ## Acceptance
 
