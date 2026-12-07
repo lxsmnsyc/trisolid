@@ -22,6 +22,7 @@ gate: false
 added:
 spent:
 owns:
+  - packages/trisolid/src/core/context.ts
   - packages/trisolid/test/contract/core.test.tsx
   - packages/trisolid/src/core/canvas.tsx
   - packages/trisolid/src/core/loop.ts
@@ -65,6 +66,9 @@ Implement the runtime of core-api v4: `Canvas` (wrapper div, renderer and defaul
 L: one high (blast radius: every other node builds on it).
 
 ## Notes for the worker
+
+- `useTime` needs a per-canvas time signal that `ThreeInternals` does not have yet. Add the field to `ThreeInternals` in `core/context.ts` (internal, not public) and record it in the outcome. This node may edit `core/context.ts` for that field only.
+- Components return their object directly: `JSX.Element` in Solid 2.0.5 accepts non-function objects, so no cast is needed.
 
 - Canvas tests use `test/helpers/fake-renderer.ts`, which records `setSize`, `setPixelRatio` and `dispose` calls beyond the public `FakeRenderer`. Do not edit `test/helpers/`; it belongs to `testing`.
 
