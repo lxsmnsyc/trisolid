@@ -2476,6 +2476,163 @@ select.field-input {
   }
 }
 
+/* Extras: eight tabs, one canvas, the import line and the size */
+
+.extras {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'tabs stage'
+    'tabs info';
+}
+
+.extras-tabs {
+  grid-area: tabs;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 0;
+  padding: var(--space-3);
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.extras-tab {
+  display: block;
+  flex: none;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--muted);
+  font: 500 14px var(--font-sans);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast),
+    color var(--duration-fast),
+    transform var(--duration-fast) var(--ease);
+}
+
+.extras-tab:not(:disabled):hover {
+  background: var(--surface-strong);
+  color: var(--text);
+}
+
+.extras-tab:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.extras-tab[aria-selected='true'] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.extras-tab:disabled {
+  cursor: default;
+}
+
+.extras .bv-stage {
+  grid-area: stage;
+}
+
+.extras-info {
+  grid-area: info;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-4) var(--space-2);
+}
+
+.extras-info .bv-code {
+  padding: 0;
+  font-size: 11px;
+}
+
+.extras-info .bv-code .l {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.extras-size {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.extras-size b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.extras-hint,
+.extras-action {
+  position: absolute;
+  bottom: var(--space-2);
+}
+
+.extras-hint {
+  left: var(--space-2);
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+
+.extras-hint[data-locked='true'] {
+  background: var(--accent-tint);
+  color: var(--text);
+}
+
+.extras-action {
+  right: var(--space-2);
+}
+
+/* The label of the html extra, drawn in the overlay that sits over the canvas */
+.extras-label {
+  display: block;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font: 500 13px var(--font-sans);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (max-width: 48rem) {
+  .benefit-visual[data-slot='extras'] {
+    height: 500px;
+  }
+
+  .extras {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'tabs'
+      'stage'
+      'info';
+  }
+
+  .extras-tabs {
+    flex-direction: row;
+    padding: var(--space-2) var(--space-3);
+    overflow: auto hidden;
+  }
+
+  .extras-info {
+    padding: var(--space-2) var(--space-4) var(--space-4);
+  }
+}
+
 /* Idle: a canvas, a frame counter and a slider */
 
 .idle {

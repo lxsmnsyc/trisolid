@@ -1,0 +1,52 @@
+{
+  "extras": [
+    {
+      "name": "bounds",
+      "import": "import { Bounds } from 'trisolid/extras/bounds';",
+      "minified": 3402,
+      "gzip": 1568
+    },
+    {
+      "name": "center",
+      "import": "import { Center } from 'trisolid/extras/center';",
+      "minified": 1913,
+      "gzip": 903
+    },
+    {
+      "name": "environment",
+      "import": "import { Environment } from 'trisolid/extras/environment';",
+      "minified": 2791,
+      "gzip": 1119
+    },
+    {
+      "name": "gltf",
+      "import": "import { useGLTF } from 'trisolid/extras/gltf';",
+      "minified": 1662,
+      "gzip": 783
+    },
+    {
+      "name": "html",
+      "import": "import { Html } from 'trisolid/extras/html';",
+      "minified": 3240,
+      "gzip": 1617
+    },
+    {
+      "name": "orbit-controls",
+      "import": "import { OrbitControls } from 'trisolid/extras/orbit-controls';",
+      "minified": 1334,
+      "gzip": 672
+    },
+    {
+      "name": "pointer-lock-controls",
+      "import": "import { PointerLockControls } from 'trisolid/extras/pointer-lock-controls';",
+      "minified": 1657,
+      "gzip": 748
+    },
+    {
+      "name": "texture",
+      "import": "import { useTexture } from 'trisolid/extras/texture';",
+      "minified": 2018,
+      "gzip": 866
+    }
+  ]
+}
