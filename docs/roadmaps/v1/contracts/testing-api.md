@@ -1,6 +1,6 @@
 ---
 name: testing-api
-version: 2
+version: 3
 status: frozen
 audience: public
 approved: 2026-12-07
@@ -52,6 +52,7 @@ The `trisolid/testing` subpath: run trisolid scenes in jsdom (vitest, jest) with
   - `view.state` and the shortcuts `view.scene`, `view.camera`: what assertions read.
   - `view.renderer`: the fake renderer, whose `renderCount` shows how many frames were drawn. `advance` always draws a frame, whatever `frameloop` is, so `renderCount` counts `advance` steps; it does not show whether a `demand` canvas scheduled a frame.
   - `view.advance(frames, delta)`: runs the frame loop by hand with a fixed delta, so animation tests are exact.
+  - `view.framePending()`: whether the real loop would draw on its next tick. Always `true` for `frameloop="always"`, always `false` for `"never"`. For `"demand"` it is `true` while a frame is requested (by `invalidate()`, a bound prop change, or a mounted `useTime()`) and not yet drawn. `advance` uses up one pending frame per step. Use it to test demand scheduling, which `renderCount` cannot show.
   - `view.resize(width, height)`: tests resize handling and camera aspect.
   - `view.unmount()` and `cleanup()`: unmount one view, or every view, after each test.
   - `firePointer(view, type, at)`: dispatches a DOM pointer or mouse event on the canvas, at a world point (projected through the camera) or at normalized device coordinates. It goes through the real event code.
@@ -87,6 +88,7 @@ export interface CanvasView {
   readonly renderer: FakeRenderer;
   readonly container: HTMLElement;
   advance(frames?: number, delta?: number): void; // defaults: 1 frame, 1/60 s
+  framePending(): boolean;
   resize(width: number, height: number): void;
   unmount(): void;
 }
@@ -129,3 +131,4 @@ export function click(view: CanvasView, at: PointerTarget): void;
 
 - v1: initial.
 - v2: usage example counts 10 renders; `advance` always draws, so `renderCount` does not test demand scheduling. Fixes from the testing review, 2026-12-08.
+- v3: `view.framePending()` for demand-mode scheduling. Approved 2026-12-08.
