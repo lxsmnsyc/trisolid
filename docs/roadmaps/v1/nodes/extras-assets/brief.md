@@ -1,7 +1,7 @@
 ---
 id: extras-assets
 title: useGLTF and useTexture
-status: active
+status: done
 priority: could
 type: feature
 milestone: '0.2'
