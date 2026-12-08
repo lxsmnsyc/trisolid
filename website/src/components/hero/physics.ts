@@ -12,14 +12,10 @@ const MAX_PULL_SPEED = 40;
 const MAX_THROW_SPEED = 28;
 const THROW_WINDOW_MS = 90;
 const WALL_THICKNESS = 2;
-/** Distance from the right wall to the pour stream, and how wide the stream is. */
-const POUR_INSET = 0.8;
-const POUR_SPREAD = 1.2;
-/** Height between blocks in the stream, so they arrive one after another. */
+/** Height between blocks as they fall, so they arrive one after another. */
 const POUR_GAP = 0.9;
-/** Leftward speed each block starts with, so the pile spreads from the right. */
-const POUR_PUSH_MIN = 1;
-const POUR_PUSH_RANGE = 4;
+/** Space kept clear between the falling blocks and the side wall. */
+const POUR_MARGIN = 0.6;
 
 export interface Pit {
   readonly bodies: readonly RigidBody[];
@@ -128,16 +124,14 @@ export async function createPit(count: number, settled: boolean, size: PitSize):
   // Each block is one rigid body with a collider per piece.
   const bodies: RigidBody[] = [];
   for (let i = 0; i < count; i += 1) {
-    // Blocks pour in from the right: one stream above the right edge, each a
-    // little higher than the last, pushed left so the pile spreads from there.
+    // Blocks drop one after another over the right half of the hero, beside the text.
     const body = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(
-          size.width / 2 - POUR_INSET - Math.random() * POUR_SPREAD,
+          POUR_MARGIN + Math.random() * (size.width / 2 - 2 * POUR_MARGIN),
           size.ceiling + 0.8 + i * POUR_GAP,
           (Math.random() - 0.5) * (size.depth - 1),
         )
-        .setLinvel(-(POUR_PUSH_MIN + Math.random() * POUR_PUSH_RANGE), 0, 0)
         .setRotation(randomQuaternion())
         .setLinearDamping(0.05)
         .setAngularDamping(0.4)
