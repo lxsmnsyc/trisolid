@@ -1,7 +1,7 @@
 ---
 id: testing-frame-pending
 title: Let tests check demand-mode frame scheduling
-status: active
+status: done
 priority: could
 type: feature
 milestone: '0.2'
