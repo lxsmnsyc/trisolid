@@ -2,8 +2,10 @@ import { createStore } from 'solid-js';
 
 /** The default look of the blocks and their light. The `?tune` panel edits these live. */
 export const DEFAULT_LOOK = {
-  lowerColor: '#76b3e1',
-  upperColor: '#2c5aa0',
+  /** Front and back of each piece, like the faces of the logo. */
+  faceColor: '#ffffff',
+  /** The walls of each piece, like the sides of the logo. */
+  sideColor: '#1ed2bd',
   roughness: 0.3,
   clearcoat: 1,
   clearcoatRoughness: 0.1,

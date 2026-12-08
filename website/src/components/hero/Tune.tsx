@@ -2,7 +2,7 @@ import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { type Look, look, setLook } from './look';
 
-type NumberKey = Exclude<keyof Look, 'lowerColor' | 'upperColor'>;
+type NumberKey = Exclude<keyof Look, 'faceColor' | 'sideColor'>;
 
 const SLIDERS: { key: NumberKey; min: number; max: number; step: number }[] = [
   { key: 'roughness', min: 0, max: 1, step: 0.01 },
@@ -48,22 +48,22 @@ export default function Tune(): JSX.Element {
         )}
       </For>
       <label class="hero-tune-row">
-        <span>lowerColor</span>
+        <span>faceColor</span>
         <input
           type="color"
-          value={look.lowerColor}
+          value={look.faceColor}
           onInput={(event) => {
-            updateLook('lowerColor', event.currentTarget.value);
+            updateLook('faceColor', event.currentTarget.value);
           }}
         />
       </label>
       <label class="hero-tune-row">
-        <span>upperColor</span>
+        <span>sideColor</span>
         <input
           type="color"
-          value={look.upperColor}
+          value={look.sideColor}
           onInput={(event) => {
-            updateLook('upperColor', event.currentTarget.value);
+            updateLook('sideColor', event.currentTarget.value);
           }}
         />
       </label>

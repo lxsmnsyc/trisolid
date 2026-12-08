@@ -48,7 +48,7 @@ export function getPiecePositions(): { lower: BlockVector; upper: BlockVector } 
 
 /**
  * How the block stands on its own: turned on x so it rests on the outer corner
- * edge of the darker piece. The hero pit ignores this, since its blocks tumble.
+ * edge of the upper piece. The hero pit ignores this, since its blocks tumble.
  */
 export const STANCE: BlockVector = [(130 * Math.PI) / 180, 0, 0];
 

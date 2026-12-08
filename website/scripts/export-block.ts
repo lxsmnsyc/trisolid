@@ -50,16 +50,19 @@ function createPieceGeometry(flip: boolean): BufferGeometry {
   return mergeVertices(geometry);
 }
 
-function createPiece(name: string, flip: boolean, color: string): Mesh {
-  const mesh = new Mesh(
-    createPieceGeometry(flip),
-    new MeshPhysicalMaterial({
-      color,
-      roughness: DEFAULT_LOOK.roughness,
-      clearcoat: DEFAULT_LOOK.clearcoat,
-      clearcoatRoughness: DEFAULT_LOOK.clearcoatRoughness,
-    }),
-  );
+// Like the logo: caps (group 0) in the face color, walls (group 1) in the side color.
+function createMaterial(color: string): MeshPhysicalMaterial {
+  return new MeshPhysicalMaterial({
+    color,
+    roughness: DEFAULT_LOOK.roughness,
+    clearcoat: DEFAULT_LOOK.clearcoat,
+    clearcoatRoughness: DEFAULT_LOOK.clearcoatRoughness,
+  });
+}
+const materials = [createMaterial(DEFAULT_LOOK.faceColor), createMaterial(DEFAULT_LOOK.sideColor)];
+
+function createPiece(name: string, flip: boolean): Mesh {
+  const mesh = new Mesh(createPieceGeometry(flip), materials);
   mesh.name = name;
   return mesh;
 }
@@ -72,9 +75,9 @@ stance.rotation.set(...STANCE);
 stance.position.set(...getStanceOffset());
 block.add(stance);
 const positions = getPiecePositions();
-const lower = createPiece('lower', false, DEFAULT_LOOK.lowerColor);
+const lower = createPiece('lower', false);
 lower.position.set(...positions.lower);
-const upper = createPiece('upper', true, DEFAULT_LOOK.upperColor);
+const upper = createPiece('upper', true);
 upper.position.set(...positions.upper);
 stance.add(lower, upper);
 

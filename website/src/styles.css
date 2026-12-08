@@ -1035,7 +1035,7 @@ select.field-input {
 .logo-mark {
   width: 28px;
   height: 28px;
-  color: var(--accent-strong);
+  color: var(--text);
 }
 
 .wordmark-version {

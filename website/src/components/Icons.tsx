@@ -1,4 +1,6 @@
 import type { JSX } from '@solidjs/web';
+import { For, createUniqueId } from 'solid-js';
+import { LOGO_FACES, LOGO_SIDES, LOGO_STYLE, LOGO_VIEWBOX, createLattice } from '../lib/logo';
 
 type IconProps = { class?: string };
 
@@ -19,34 +21,45 @@ function Icon(props: IconProps & { children: JSX.Element }): JSX.Element {
   );
 }
 
-/** The trisolid mark: a cube outline in a rounded square. */
+const LATTICE = createLattice(LOGO_STYLE.wireSpacing);
+
+/**
+ * The trisolid mark: the Solid icon with teal wireframe sides. The faces take
+ * `currentColor`, so they follow the text color in light and dark.
+ */
 export function LogoMark(props: IconProps): JSX.Element {
+  const id = createUniqueId();
   return (
-    <svg class={['logo-mark', props.class]} viewBox="0 0 32 32" aria-hidden="true">
-      <rect
-        x="1"
-        y="1"
-        width="30"
-        height="30"
-        rx="8"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-      />
-      <path
-        d="M16 7 24 11.5v9L16 25l-8-4.5v-9z"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linejoin="round"
-      />
-      <path
-        d="M8 11.5 16 16l8-4.5M16 16v9"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linejoin="round"
-      />
+    <svg class={['logo-mark', props.class]} viewBox={LOGO_VIEWBOX} fill="none" aria-hidden="true">
+      <defs>
+        <For each={LOGO_SIDES}>
+          {(side, index) => (
+            <clipPath id={`${id}-${index()}`}>
+              <path d={side} />
+            </clipPath>
+          )}
+        </For>
+      </defs>
+      <For each={LOGO_SIDES}>
+        {(side, index) => (
+          <>
+            <path d={side} fill={LOGO_STYLE.side} fill-opacity={LOGO_STYLE.sideFill} />
+            <path
+              d={LATTICE}
+              clip-path={`url(#${id}-${index()})`}
+              stroke={LOGO_STYLE.side}
+              stroke-width={LOGO_STYLE.wireWidth}
+            />
+            <path
+              d={side}
+              stroke={LOGO_STYLE.side}
+              stroke-width={LOGO_STYLE.outline}
+              stroke-linejoin="round"
+            />
+          </>
+        )}
+      </For>
+      <For each={LOGO_FACES}>{(face) => <path d={face} fill="currentColor" />}</For>
     </svg>
   );
 }

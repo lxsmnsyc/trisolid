@@ -15,7 +15,6 @@ import {
   Group,
   HemisphereLight,
   Mesh,
-  MeshPhysicalMaterial,
   PerspectiveCamera,
   PlaneGeometry,
   ShadowMaterial,
@@ -28,6 +27,7 @@ import { look } from './look';
 import type { PitSize } from './layout';
 import { RoomLight, configureRenderer } from './stage';
 import { BLOCK_SCALE, type Pit } from './physics';
+import BlockMaterials from './BlockMaterials';
 import { createDropGeometry, getPiecePositions } from './solid-block';
 
 const READOUT_EVERY = 10;
@@ -73,13 +73,7 @@ function Block(props: {
         castShadow
         receiveShadow
       >
-        <MeshPhysicalMaterial
-          color={look.lowerColor}
-          roughness={look.roughness}
-          metalness={0}
-          clearcoat={look.clearcoat}
-          clearcoatRoughness={look.clearcoatRoughness}
-        />
+        <BlockMaterials />
       </Mesh>
       <Mesh
         geometry={props.upper}
@@ -92,13 +86,7 @@ function Block(props: {
         castShadow
         receiveShadow
       >
-        <MeshPhysicalMaterial
-          color={look.upperColor}
-          roughness={look.roughness}
-          metalness={0}
-          clearcoat={look.clearcoat}
-          clearcoatRoughness={look.clearcoatRoughness}
-        />
+        <BlockMaterials />
       </Mesh>
     </Group>
   );

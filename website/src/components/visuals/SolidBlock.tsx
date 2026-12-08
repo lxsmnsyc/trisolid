@@ -1,8 +1,8 @@
 import type { JSX } from '@solidjs/web';
 import type { ComponentProps } from 'solid-js';
 import type { BufferGeometry } from 'three';
-import { Group, Mesh, MeshPhysicalMaterial } from 'trisolid';
-import { DEFAULT_LOOK } from '../hero/look';
+import { Group, Mesh } from 'trisolid';
+import BlockMaterials from '../hero/BlockMaterials';
 import {
   STANCE,
   createDropGeometry,
@@ -26,7 +26,8 @@ function getGeometries(): BlockGeometries {
 
 /**
  * The Solid logo block of the hero, standing on the outer corner edge of the
- * darker piece, centered on its origin, in the hero's colors and clearcoat.
+ * upper piece, centered on its origin, in the logo's colors: face-colored caps
+ * and side-colored walls.
  */
 export default function SolidBlock(props: ComponentProps<typeof Group>): JSX.Element {
   const { lower, upper } = getGeometries();
@@ -36,20 +37,10 @@ export default function SolidBlock(props: ComponentProps<typeof Group>): JSX.Ele
     <Group {...props}>
       <Group rotation={STANCE} position={stanceOffset}>
         <Mesh geometry={lower} position={positions.lower}>
-          <MeshPhysicalMaterial
-            color={DEFAULT_LOOK.lowerColor}
-            roughness={DEFAULT_LOOK.roughness}
-            clearcoat={DEFAULT_LOOK.clearcoat}
-            clearcoatRoughness={DEFAULT_LOOK.clearcoatRoughness}
-          />
+          <BlockMaterials />
         </Mesh>
         <Mesh geometry={upper} position={positions.upper}>
-          <MeshPhysicalMaterial
-            color={DEFAULT_LOOK.upperColor}
-            roughness={DEFAULT_LOOK.roughness}
-            clearcoat={DEFAULT_LOOK.clearcoat}
-            clearcoatRoughness={DEFAULT_LOOK.clearcoatRoughness}
-          />
+          <BlockMaterials />
         </Mesh>
       </Group>
     </Group>
