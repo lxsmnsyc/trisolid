@@ -2162,6 +2162,233 @@ select.field-input {
   opacity: 0.5;
 }
 
+/* Highlighted code in a visual, one block element per line */
+
+.bv-code {
+  margin: 0;
+  padding: var(--space-6);
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 1.7;
+  tab-size: 2;
+  scrollbar-width: thin;
+}
+
+.bv-code .l {
+  display: block;
+  min-height: 1lh;
+  white-space: pre;
+}
+
+/* A switch: a button that holds one boolean */
+
+.bv-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+  padding: 0 var(--space-2) 0 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  color: var(--text);
+  font: 500 15px var(--font-sans);
+  cursor: pointer;
+}
+
+.bv-switch:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.bv-switch-track {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: 44px;
+  height: 28px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--surface-strong);
+  transition: background-color var(--duration-fast);
+}
+
+.bv-switch-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--text);
+  transition: transform var(--duration-fast) var(--ease);
+}
+
+.bv-switch:not(:disabled):hover .bv-switch-track {
+  background: var(--border-strong);
+}
+
+.bv-switch:not(:disabled):active .bv-switch-thumb {
+  transform: scale(0.9);
+}
+
+.bv-switch[aria-checked='true'] .bv-switch-track {
+  background: var(--danger);
+}
+
+.bv-switch[aria-checked='true'] .bv-switch-thumb {
+  background: var(--on-danger);
+  transform: translateX(16px);
+}
+
+.bv-switch[aria-checked='true']:not(:disabled):active .bv-switch-thumb {
+  transform: translateX(16px) scale(0.9);
+}
+
+@media (pointer: coarse) {
+  .bv-switch {
+    min-height: 44px;
+  }
+}
+
+/* Assets: the import as code beside the loaded model */
+
+.assets {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'code stage'
+    'controls stage';
+}
+
+.assets-code {
+  grid-area: code;
+  display: grid;
+  align-items: end;
+  min-width: 0;
+  max-width: 50vw;
+}
+
+.assets .bv-code {
+  padding-right: var(--space-2);
+}
+
+.assets .bv-stage {
+  grid-area: stage;
+}
+
+.assets-controls {
+  grid-area: controls;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-6) var(--space-6);
+}
+
+.assets-status {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px 4px 8px;
+  border-radius: var(--radius-full);
+  background: var(--bg-elevated);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.assets-status .icon {
+  width: 16px;
+  height: 16px;
+}
+
+.assets-status[data-status='ready'] {
+  color: var(--accent-strong);
+}
+
+.assets-status[data-status='failed'] {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+
+.assets-error {
+  position: absolute;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  left: var(--space-2);
+  display: -webkit-box;
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--danger-tint);
+  color: var(--danger);
+  font: 12px/1.5 var(--font-mono);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .assets-error {
+    animation: bv-rise 200ms var(--ease-out);
+  }
+}
+
+@keyframes bv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (max-width: 48rem) {
+  .benefit-visual[data-slot='assets'] {
+    height: 640px;
+  }
+
+  .assets {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'code'
+      'stage'
+      'controls';
+  }
+
+  .assets .bv-code {
+    padding: var(--space-4) var(--space-4) 0;
+    font-size: 11px;
+  }
+
+  .assets .bv-code .l {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .assets-status {
+    left: var(--space-4);
+  }
+
+  .assets-error {
+    right: var(--space-4);
+    bottom: var(--space-2);
+    left: var(--space-4);
+  }
+
+  .assets-controls {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-4) var(--space-4);
+  }
+
+  .assets-controls .bv-switch {
+    font-size: 14px;
+  }
+}
+
 /* Idle: a canvas, a frame counter and a slider */
 
 .idle {

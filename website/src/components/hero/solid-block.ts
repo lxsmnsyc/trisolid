@@ -1,5 +1,5 @@
 import { type BufferGeometry, ExtrudeGeometry } from 'three';
-import { SHAPE, createBlockShape } from './block-shape';
+import { SHAPE, createBlockShape } from './block-shape.ts';
 
 /** The block layout numbers. The outline numbers are in `block-shape.ts`. */
 export const BLOCK = {
@@ -11,10 +11,11 @@ export const BLOCK = {
 
 /**
  * One piece, extruded, centered and laid flat. `detail` false builds a coarse
- * piece without the bevel, which is enough for a collision hull.
+ * piece without the bevel, which is enough for a collision hull. `segments` sets
+ * how finely the arcs of the detailed piece are sampled.
  */
-export function createDropGeometry(flip: boolean, detail = true): BufferGeometry {
-  const geometry = new ExtrudeGeometry(createBlockShape(detail ? 48 : 10), {
+export function createDropGeometry(flip: boolean, detail = true, segments = 48): BufferGeometry {
+  const geometry = new ExtrudeGeometry(createBlockShape(detail ? segments : 10), {
     depth: BLOCK.thickness,
     bevelEnabled: detail,
     bevelThickness: 0.04,

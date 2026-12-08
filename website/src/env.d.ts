@@ -1,3 +1,5 @@
+/// <reference types="trisolid/vite-env" />
+
 declare module '*.md' {
   import type { Component } from 'solid-js';
 
@@ -42,5 +44,24 @@ declare module 'virtual:showcase' {
 /** A demo's source, highlighted at build time. */
 declare module 'virtual:demo-source/*' {
   const code: string;
+  export default code;
+}
+
+/** Code highlighted at build time: one HTML string per line. */
+declare module 'virtual:code/extras' {
+  const measured: {
+    extras: {
+      name: string;
+      import: string;
+      minified: number;
+      gzip: number;
+      lines: string[];
+    }[];
+  };
+  export default measured;
+}
+
+declare module 'virtual:code/*' {
+  const code: { lines: string[] };
   export default code;
 }
