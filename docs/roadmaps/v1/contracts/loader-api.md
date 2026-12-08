@@ -1,6 +1,6 @@
 ---
 name: loader-api
-version: 1
+version: 2
 status: frozen
 audience: public
 approved: 2026-12-07
@@ -106,6 +106,8 @@ export const useLoader: UseLoader;
 - Results are cached per `Loader` class and URL. Two components asking for the same URL share one request and one result.
 - A failed load is not cached. The error reaches the nearest `<Errored>` boundary.
 - `useLoader` works outside a `Canvas`. It needs no `useThree`.
+- Call `useLoader` in a component body or hook, never inside a JSX prop or another tracked read: each read there creates a new load.
+- Known limit (three 0.187 workaround): three's `FileLoader` marks a URL as loading before it builds its `Request`, so a `Request` that throws leaves the URL stuck and later loads never settle. For three `Loader` instances other than the image loaders (`ImageLoader`, `TextureLoader`, `CubeTextureLoader`, `ImageBitmapLoader`), `useLoader` builds the same `Request` first and rejects early if it throws. A custom loader that reads relative file paths in Node should not extend three's `Loader`. Remove the check once three builds the `Request` before marking the URL.
 
 ## Stub
 
@@ -118,3 +120,4 @@ export const useLoader: UseLoader;
 ## Changes
 
 - v1: initial, with asset handles (added before approval, 2026-12-07).
+- v2: useLoader call-site rule; known limit and early rejection for the three FileLoader stale-entry bug. 2026-12-08.
