@@ -90,8 +90,8 @@ const COMPARISON = [
   ['', 'trisolid', 'React Three Fiber', 'solid-three', 'three.js'],
   ['Framework', 'Solid 2.0', 'React', 'Solid', 'None'],
   ['Custom renderer', 'No', 'Yes', 'Yes', 'No'],
-  ['Version', '0.x, unreleased', '9.8.2', '0.2.0', '0.187.0'],
-  ['Last published', 'Never', '2026-12-06', '2025-08-21', '2026-10-30'],
+  ['Version', '0.1.0', '9.8.2', '0.2.0', '0.187.0'],
+  ['Last published', '2026-12-08', '2026-12-06', '2025-08-21', '2026-10-30'],
   [
     'Strength',
     'Per-prop effects',
@@ -118,8 +118,7 @@ const FAQ = [
   },
   {
     question: 'Is it ready to use?',
-    answer:
-      'It is pre-release, version 0.x, and not published to npm yet. The API can change before the first release.',
+    answer: 'It is version 0.x, so the API can change in a minor release until 1.0.',
   },
 ];
 

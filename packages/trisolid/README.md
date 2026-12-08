@@ -3,7 +3,7 @@
 Three.js components and hooks for Solid 2.0, built on Solid's own fine-grained reactivity.
 
 > [!NOTE]
-> trisolid is pre-release (0.x) and not yet published to npm. The API below is the planned 0.1 API and can change before the first release.
+> trisolid is version 0.x, so the API can change in a minor release until 1.0.
 
 A trisolid component returns its Three.js object, the way a Solid DOM component returns its element. Each prop is its own binding, so a signal that changes updates one property on one object. Animation is a binding too: read `useTime()` in a prop.
 

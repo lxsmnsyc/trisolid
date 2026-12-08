@@ -5,7 +5,7 @@ type: tutorial
 ---
 
 > [!NOTE]
-> trisolid is pre-release (0.x) and not published to npm yet. The commands below show the install once it is.
+> trisolid is version 0.x, so the API can change in a minor release until 1.0.
 
 ## Before you start
 
