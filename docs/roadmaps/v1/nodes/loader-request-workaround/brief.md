@@ -1,7 +1,7 @@
 ---
 id: loader-request-workaround
 title: Work around three's FileLoader stale entry after a sync Request throw
-status: active
+status: done
 priority: must
 type: fix
 milestone: '0.1'
