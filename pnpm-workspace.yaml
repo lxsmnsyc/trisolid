@@ -2,5 +2,9 @@ packages:
   - packages/*
   - examples/*
   - e2e
+  - website
 linkWorkspacePackages: true
+minimumReleaseAgeExclude:
+  - marked@18.4.1
+  - terracotta@2.0.1
 preferWorkspacePackages: true
