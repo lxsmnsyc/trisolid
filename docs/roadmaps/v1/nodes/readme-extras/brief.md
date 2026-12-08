@@ -2,7 +2,7 @@
 id: readme-extras
 title: README section for trisolid/extras and trisolid/vite
 status: active
-priority: should
+priority: could
 type: docs
 milestone: '0.2'
 size: S
