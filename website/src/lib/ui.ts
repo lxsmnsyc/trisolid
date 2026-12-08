@@ -13,5 +13,5 @@ export const [searchOpen, setSearchOpen] = createSignal(false);
 export const REPOSITORY_URL = 'https://github.com/lxsmnsyc/trisolid';
 export const NPM_URL = 'https://www.npmjs.com/package/trisolid';
 
-/** The version of trisolid, like "0.1.0-stage.0". */
+/** The version of trisolid, like "0.1.0". */
 export const VERSION = version;
