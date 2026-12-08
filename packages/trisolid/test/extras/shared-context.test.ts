@@ -104,7 +104,7 @@ describe('trisolid/extras, built', () => {
   it('imports only relative core modules, three, three/addons and Solid in each extra', async () => {
     // A `trisolid` import would bundle a second copy of core, and with it a second context.
     const allowed =
-      /^(\.\.\/(core|events|loader|primitives)\/|\.\.\/not-implemented$|three$|three\/addons\/|solid-js$|@solidjs\/web$)/;
+      /^(\.\.\/(core|events|loader|primitives)\/|three$|three\/addons\/|solid-js$|@solidjs\/web$)/;
     const rejected: string[] = [];
     for (const name of await readdir(EXTRAS)) {
       const source = await readFile(join(EXTRAS, name), 'utf8');
