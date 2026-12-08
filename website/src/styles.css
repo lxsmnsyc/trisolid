@@ -1965,19 +1965,33 @@ select.field-input {
 }
 
 .hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
+  align-content: start;
   gap: 32px;
-  padding: 40px;
+  min-height: 600px;
+  padding: 48px 40px;
+  overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--ink);
   color: var(--on-ink);
 }
 
+/* The text lets pointers through, so a drag works anywhere in the hero. Only the buttons catch them. */
 .hero-copy {
+  position: relative;
+  z-index: 2;
   display: grid;
   gap: 20px;
   justify-items: start;
   min-width: 0;
+  pointer-events: none;
+}
+
+.hero-copy a,
+.hero-copy button {
+  pointer-events: auto;
 }
 
 .hero-title {
@@ -2016,6 +2030,7 @@ select.field-input {
 @media (max-width: 48rem) {
   .hero {
     gap: 24px;
+    min-height: 640px;
     padding: 28px 20px;
   }
 }
@@ -2033,9 +2048,12 @@ select.field-input {
   color: var(--text);
 }
 
+/* The hero visual fills the whole hero card, behind the text */
 .hero-visual {
-  width: 100%;
-  height: 480px;
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: transparent;
 }
 
 .benefit-visual {
@@ -2049,10 +2067,6 @@ select.field-input {
 }
 
 @media (max-width: 48rem) {
-  .hero-visual {
-    height: 320px;
-  }
-
   .benefit-visual {
     height: 260px;
   }
@@ -2545,4 +2559,62 @@ main:focus {
 /* A slot inside a white tile sits on the surface color, so it stays visible */
 .benefit .visual-slot {
   background: var(--surface);
+}
+
+/* The hero scene fills its slot and replaces the still frame once it is ready */
+
+.hero-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-readout {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  z-index: 2;
+  background: color-mix(in srgb, var(--on-ink) 14%, transparent);
+  color: var(--on-ink);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.hero-readout:empty {
+  display: none;
+}
+
+/* The look panel, shown only with ?tune */
+
+.hero-tune {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 3;
+  display: grid;
+  gap: 4px;
+  width: 280px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text);
+  font-size: 0.75rem;
+}
+
+.hero-tune-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.hero-tune-json {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-family: var(--font-mono, monospace);
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
 }
