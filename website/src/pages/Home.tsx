@@ -1,5 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import { For, onSettled } from 'solid-js';
+import { type Component, For, onSettled } from 'solid-js';
 import CopyButton from '../components/CopyButton';
 import { ArrowRightIcon, GithubIcon } from '../components/Icons';
 import PageMeta from '../components/PageMeta';
@@ -28,7 +28,7 @@ interface Benefit {
   body: JSX.Element;
   href: string;
   link: string;
-  visual: JSX.Element;
+  visual: Component;
 }
 
 const BENEFITS: Benefit[] = [
@@ -43,7 +43,7 @@ const BENEFITS: Benefit[] = [
     ),
     href: '/docs/canvas-and-frame-loop',
     link: 'Frame loop guide',
-    visual: <BenefitIdleVisual />,
+    visual: BenefitIdleVisual,
   },
   {
     id: 'assets',
@@ -56,7 +56,7 @@ const BENEFITS: Benefit[] = [
     ),
     href: '/docs/vite-plugin',
     link: 'Vite plugin guide',
-    visual: <BenefitAssetsVisual />,
+    visual: BenefitAssetsVisual,
   },
   {
     id: 'testing',
@@ -69,7 +69,7 @@ const BENEFITS: Benefit[] = [
     ),
     href: '/docs/testing',
     link: 'Testing guide',
-    visual: <BenefitTestingVisual />,
+    visual: BenefitTestingVisual,
   },
   {
     id: 'extras',
@@ -82,7 +82,7 @@ const BENEFITS: Benefit[] = [
     ),
     href: '/docs/extra-orbit-controls',
     link: 'Extras',
-    visual: <BenefitExtrasVisual />,
+    visual: BenefitExtrasVisual,
   },
 ];
 
@@ -211,7 +211,7 @@ export default function Home(): JSX.Element {
                   {benefit.link} <ArrowRightIcon class="icon-arrow" />
                 </a>
               </div>
-              {benefit.visual}
+              <benefit.visual />
             </div>
           </section>
         )}

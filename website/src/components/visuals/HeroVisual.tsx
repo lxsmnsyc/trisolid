@@ -1,4 +1,5 @@
 import { type JSX, dynamic } from '@solidjs/web';
+import runAfterPaint from '../../lib/after-paint';
 import { getView } from '../hero/layout';
 import type { Pit } from '../hero/physics';
 import { type Component, Show, createSignal, onSettled } from 'solid-js';
@@ -30,24 +31,6 @@ async function loadHero(aspect: number): Promise<Loaded> {
   return { Scene: scene.default, pit, Tune };
 }
 
-/** Runs `callback` once the browser has painted and has nothing else to do. */
-function afterPaint(callback: () => void): () => void {
-  let cancelled = false;
-  let handle = 0;
-  const frame = requestAnimationFrame(() => {
-    handle = window.setTimeout(() => {
-      if (!cancelled) {
-        callback();
-      }
-    }, 0);
-  });
-  return () => {
-    cancelled = true;
-    cancelAnimationFrame(frame);
-    clearTimeout(handle);
-  };
-}
-
 /**
  * A pit of Solid blocks the visitor can grab and throw. It fills the hero and
  * loads after the first paint. Until then the slot is empty hero background, so
@@ -75,7 +58,7 @@ export default function HeroVisual(): JSX.Element {
 
     // The scene loads after the first paint.
     let cancelled = false;
-    const cancelLoad = afterPaint(() => {
+    const cancelLoad = runAfterPaint(() => {
       loadHero(host ? host.clientWidth / host.clientHeight : 2).then(
         (result) => {
           if (!cancelled) {

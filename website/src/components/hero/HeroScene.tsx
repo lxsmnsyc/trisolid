@@ -1,18 +1,7 @@
 import type { JSX } from '@solidjs/web';
-import {
-  For,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onSettled,
-  untrack,
-} from 'solid-js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { For, createEffect, createMemo, createSignal, onSettled, untrack } from 'solid-js';
 import {
   type BufferGeometry,
-  NeutralToneMapping,
-  PMREMGenerator,
   Plane,
   Raycaster,
   type DirectionalLight as ThreeDirectionalLight,
@@ -31,13 +20,13 @@ import {
   PlaneGeometry,
   ShadowMaterial,
   type ThreeEvent,
-  type ThreeState,
   useFrame,
   useThree,
 } from 'trisolid';
 import { ELEVATION, FOV, getView } from './layout';
 import { look } from './look';
 import type { PitSize } from './layout';
+import { RoomLight, configureRenderer } from './stage';
 import { BLOCK_SCALE, type Pit } from './physics';
 import { createDropGeometry, getPiecePositions } from './solid-block';
 
@@ -342,7 +331,7 @@ function Pile(props: { pit: Pit; readout?: HTMLElement }): JSX.Element {
         position={camera().position}
         rotation={camera().rotation}
       />
-      <RoomLight />
+      <RoomLight intensity={look.envIntensity} />
       <HemisphereLight args={['#ffffff', '#8899aa', 0.12]} />
       <DirectionalLight
         color="#ffffff"
@@ -395,36 +384,6 @@ function fitShadow(light: ThreeDirectionalLight, size: PitSize): void {
   light.shadow.radius = 1.5;
   light.shadow.bias = -0.0005;
   light.shadow.normalBias = 0.02;
-}
-
-/**
- * A softly lit room as the reflection source, built with three's `RoomEnvironment`.
- * It needs no download. The extras `Environment` loads files only, so this sets
- * `scene.environment` itself.
- */
-function RoomLight(): JSX.Element {
-  const three = useThree();
-  const generator = new PMREMGenerator(three.renderer);
-  const target = generator.fromScene(new RoomEnvironment(), 0.04);
-  generator.dispose();
-  three.scene.environment = target.texture;
-  onCleanup(() => {
-    three.scene.environment = null;
-    target.dispose();
-  });
-  createEffect(
-    () => look.envIntensity,
-    (intensity) => {
-      three.scene.environmentIntensity = intensity;
-      three.invalidate(2);
-    },
-  );
-  return null;
-}
-
-/** Neutral tone mapping keeps the colors saturated. Output stays sRGB. */
-function configureRenderer(state: ThreeState): void {
-  state.renderer.toneMapping = NeutralToneMapping;
 }
 
 /**
