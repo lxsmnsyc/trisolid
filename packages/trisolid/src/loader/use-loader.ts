@@ -2,6 +2,7 @@
 /* oxlint-disable typescript/no-unsafe-assignment, typescript/no-unsafe-member-access, typescript/no-unsafe-call, typescript/no-unsafe-return */
 import type { Accessor } from 'solid-js';
 import { createMemo } from 'solid-js';
+import { assertRequestUrl } from './assert-request-url';
 
 export interface LoaderLike<T> {
   loadAsync(url: string, onProgress?: (event: ProgressEvent) => void): Promise<T>;
@@ -100,9 +101,11 @@ function loadRequest(request: Request): Promise<any> {
   }
 
   // A synchronous throw from `loadAsync` becomes a rejection like any other failure.
+  // A URL three's `FileLoader` cannot parse rejects before `loadAsync` runs.
   const { results, loader } = cache;
   const { url } = request;
   const result = new Promise<any>((resolve) => {
+    assertRequestUrl(loader, url);
     resolve(loader.loadAsync(url));
   });
   results.set(url, result);
