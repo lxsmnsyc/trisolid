@@ -810,7 +810,18 @@ it('spins and grows on click', () => {
 `Box` is the component from [Coming from React Three Fiber](#coming-from-react-three-fiber).
 
 - **`renderCanvas(scene, options)`**: mounts a `Canvas` with a fake renderer at a fixed size. `options` takes `width` and `height` (default 800 by 600) and any `Canvas` prop except `children` and `gl`.
-- **The view**: `state`, `scene`, `camera`, `renderer` (with a `renderCount`), `container`, `advance(frames, delta)`, `resize(width, height)` and `unmount()`.
+- **The view**: `state`, `scene`, `camera`, `renderer` (with a `renderCount`), `container`, `advance(frames, delta)`, `framePending()`, `resize(width, height)` and `unmount()`.
+- **`view.framePending()`**: whether the real loop would draw on its next tick. Use it to test `frameloop="demand"`, because `advance` always draws.
+
+  ```tsx
+  const view = renderCanvas(() => <Mesh />, { frameloop: 'demand' });
+  view.advance(); // draws the first frame
+  expect(view.framePending()).toBe(false);
+
+  invalidate();
+  expect(view.framePending()).toBe(true);
+  ```
+
 - **`firePointer(view, type, at)`** and **`click(view, at)`**: send pointer events at a world point or at `{ ndc: [x, y] }`. They go through the real event code.
 - **`cleanup()`**: unmounts every view.
 - **`createFakeRenderer()`**: the fake renderer alone, to pass as `<Canvas gl={() => renderer}>`.

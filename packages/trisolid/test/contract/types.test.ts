@@ -308,6 +308,7 @@ describe('testing-api types', () => {
       readonly renderer: FakeRenderer;
       readonly container: HTMLElement;
       advance(frames?: number, delta?: number): void;
+      framePending(): boolean;
       resize(width: number, height: number): void;
       unmount(): void;
     }

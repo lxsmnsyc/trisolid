@@ -33,6 +33,7 @@ import {
   SphereGeometry,
   asset,
   createComponent,
+  invalidate,
   useEvents,
   useFrame,
   useLoader,
@@ -422,5 +423,14 @@ describe('testing', () => {
 
     click(view, [0, 0, 0]); // pointer at the world origin
     expect(box.scale.x).toBe(1.5);
+  });
+
+  it('checks demand scheduling with framePending', () => {
+    const view = renderCanvas(() => <Mesh />, { frameloop: 'demand' });
+    view.advance(); // draws the first frame
+    expect(view.framePending()).toBe(false);
+
+    invalidate();
+    expect(view.framePending()).toBe(true);
   });
 });

@@ -5,6 +5,7 @@ import type { Camera, Scene } from 'three';
 import { Canvas } from '../core/canvas';
 import type { CanvasTestHooks } from '../core/context';
 import { CanvasTestContext } from '../core/context';
+import { getFrameLoop } from '../core/loop';
 import type { CanvasProps, Size, ThreeState } from '../core/types';
 import type { FakeRenderer } from './fake-renderer';
 import { createFakeRendererFor } from './fake-renderer';
@@ -24,6 +25,11 @@ export interface CanvasView<R extends FakeRenderer = FakeRenderer> {
   readonly container: HTMLElement;
   /** Runs the frame step by hand. Defaults: 1 frame, 1/60 s. */
   advance(frames?: number, delta?: number): void;
+  /**
+   * Whether the real loop would draw on its next tick. Always `true` for `frameloop="always"` and
+   * `false` for `"never"`. For `"demand"` it is `true` while a frame is requested and not yet drawn.
+   */
+  framePending(): boolean;
   /** Sets a new canvas size, as a `ResizeObserver` report would. */
   resize(width: number, height: number): void;
   /** Unmounts this view and removes its container. */
@@ -107,6 +113,9 @@ export function mountCanvas<R extends FakeRenderer>(
         step(delta);
       }
       flush();
+    },
+    framePending(): boolean {
+      return getFrameLoop(mountedState)?.framePending() ?? false;
     },
     resize(nextWidth, nextHeight): void {
       setSize((current) => {

@@ -25,6 +25,8 @@ export interface FrameLoop {
   subscribe(callback: FrameCallback, priority: number): () => void;
   /** Requests at least `frames` more frames in `demand` mode. Does nothing in the other modes. */
   invalidate(frames?: number): void;
+  /** Whether the next tick would draw a frame. For `trisolid/testing`. */
+  framePending(): boolean;
   /** Runs one frame now, whatever the frameloop. */
   advance(timestamp?: number): void;
   /** Runs one frame with a fixed delta in seconds, whatever the frameloop. For `CanvasTestContext`. */
@@ -208,6 +210,9 @@ export function createFrameLoop(options: FrameLoopOptions): FrameLoop {
       pendingFrames = Math.min(MAX_PENDING_FRAMES, Math.max(pendingFrames, frames));
       schedule();
     },
+    framePending() {
+      return !disposed && shouldTick();
+    },
     advance(timestamp) {
       if (!disposed) {
         runFrame(timestamp ?? performance.now());
@@ -244,6 +249,11 @@ export function createFrameLoop(options: FrameLoopOptions): FrameLoop {
 
   mountedLoops.add(loop);
   return loop;
+}
+
+/** Finds the loop of the canvas that owns `state`. Internal: `trisolid/testing` reads it. */
+export function getFrameLoop(state: ThreeState): FrameLoop | undefined {
+  return loopsByState.get(state);
 }
 
 /** Reads the loop of the enclosing `Canvas`. Throws `trisolid: <name> must be used inside <Canvas>`. */

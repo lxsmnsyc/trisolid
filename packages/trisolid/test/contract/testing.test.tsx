@@ -1,10 +1,12 @@
+import { createSignal, flush } from 'solid-js';
 import { PerspectiveCamera, Vector3 } from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useFrame } from '../../src/core/loop';
+import { invalidate, useFrame } from '../../src/core/loop';
+import { useTime } from '../../src/core/use-time';
 import type { ThreeEvent } from '../../src/events/types';
 import type { CanvasView } from '../../src/testing';
 import { cleanup, click, createFakeRenderer, firePointer, renderCanvas } from '../../src/testing';
-import { Box } from '../events/scene';
+import { Box, Group } from '../events/scene';
 
 afterEach(() => {
   cleanup();
@@ -265,5 +267,94 @@ describe('testing contract', () => {
     renderer.render(view.scene, view.camera);
 
     expect(renderer.renderCount).toBe(1);
+  });
+
+  describe('framePending', () => {
+    it('is true for always and false for never, before and after advance', () => {
+      const always = renderCanvas(() => <Box />, { frameloop: 'always' });
+      const never = renderCanvas(() => <Box />, { frameloop: 'never' });
+      expect(always.framePending()).toBe(true);
+      expect(never.framePending()).toBe(false);
+
+      always.advance(2);
+      never.advance(2);
+
+      expect(always.framePending()).toBe(true);
+      expect(never.framePending()).toBe(false);
+      invalidate();
+      expect(never.framePending()).toBe(false);
+    });
+
+    it('is false when demand is idle', () => {
+      const view = renderCanvas(() => <Box />, { frameloop: 'demand' });
+      view.advance(5);
+
+      expect(view.framePending()).toBe(false);
+    });
+
+    it('is true after invalidate and cleared by advance', () => {
+      const view = renderCanvas(() => <Box />, { frameloop: 'demand' });
+      view.advance(5);
+
+      invalidate();
+      expect(view.framePending()).toBe(true);
+      view.advance();
+      expect(view.framePending()).toBe(false);
+    });
+
+    it('counts invalidate(n) frames and uses one up per advance step', () => {
+      const view = renderCanvas(() => <Box />, { frameloop: 'demand' });
+      view.advance(5);
+
+      invalidate(3);
+      view.advance(2);
+      expect(view.framePending()).toBe(true);
+      view.advance();
+      expect(view.framePending()).toBe(false);
+    });
+
+    it('is true after a bound prop changes and cleared by advance', () => {
+      const [x, setX] = createSignal(0);
+      const view = renderCanvas(() => <Group position={[x(), 0, 0]} name="g" />, {
+        frameloop: 'demand',
+      });
+      view.advance(5);
+      expect(view.framePending()).toBe(false);
+
+      setX(2);
+      flush();
+
+      expect(view.scene.getObjectByName('g')?.position.x).toBe(2);
+      expect(view.framePending()).toBe(true);
+      view.advance();
+      expect(view.framePending()).toBe(false);
+    });
+
+    it('stays true while useTime is mounted, and ends when it unmounts', () => {
+      const [shown, setShown] = createSignal(true);
+      function Clock(): undefined {
+        useTime();
+        return undefined;
+      }
+      const view = renderCanvas(() => <>{shown() ? <Clock /> : undefined}</>, {
+        frameloop: 'demand',
+      });
+
+      expect(view.framePending()).toBe(true);
+      view.advance(5);
+      expect(view.framePending()).toBe(true);
+
+      setShown(false);
+      flush();
+      view.advance(5);
+      expect(view.framePending()).toBe(false);
+    });
+
+    it('is false after unmount', () => {
+      const view = renderCanvas(() => <Box />, { frameloop: 'always' });
+      view.unmount();
+
+      expect(view.framePending()).toBe(false);
+    });
   });
 });
