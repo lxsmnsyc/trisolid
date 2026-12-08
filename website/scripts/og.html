@@ -108,8 +108,6 @@
 
       .side {
         display: grid;
-        grid-template-rows: minmax(0, 1fr) auto;
-        gap: 12px;
       }
 
       /* Solid blocks, the 3D logo the hero pours, rendered from the site's own model. */
@@ -124,28 +122,6 @@
         width: 100%;
         height: 100%;
       }
-
-      .stat {
-        display: flex;
-        align-items: baseline;
-        gap: 16px;
-        padding: 16px 32px;
-        border-radius: var(--radius-lg);
-        background: var(--accent-fill);
-        color: var(--on-accent);
-      }
-
-      .stat b {
-        font-size: 64px;
-        font-weight: 800;
-        letter-spacing: -0.04em;
-        line-height: 1;
-      }
-
-      .stat span {
-        font-size: 26px;
-        font-weight: 600;
-      }
     </style>
   </head>
   <body>
@@ -157,7 +133,6 @@
 
     <section class="side" aria-hidden="true">
       <div class="model"><canvas id="scene"></canvas></div>
-      <div class="stat"><b>0</b><span>component re-renders</span></div>
     </section>
     <script type="importmap">
       {
