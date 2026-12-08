@@ -13,6 +13,7 @@
     "test:words": "node scripts/check-words.ts"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "@solidjs/router": "2.0.1",
     "@solidjs/web": "2.0.5",
     "minisearch": "^7.2.0",
