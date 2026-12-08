@@ -1,7 +1,7 @@
 ---
 id: extras-contract
 title: Design trisolid/extras and its subpath exports
-status: todo
+status: active
 priority: could
 type: feature
 outline: true
