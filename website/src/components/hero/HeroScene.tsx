@@ -6,6 +6,7 @@ import {
   Raycaster,
   type DirectionalLight as ThreeDirectionalLight,
   type Group as ThreeGroup,
+  VSMShadowMap,
   Vector2,
   Vector3,
 } from 'three';
@@ -19,6 +20,7 @@ import {
   PlaneGeometry,
   ShadowMaterial,
   type ThreeEvent,
+  type ThreeState,
   useFrame,
   useThree,
 } from 'trisolid';
@@ -28,9 +30,12 @@ import type { PitSize } from './layout';
 import { RoomLight, configureRenderer } from './stage';
 import { BLOCK_SCALE, type Pit } from './physics';
 import BlockMaterials from './BlockMaterials';
+import HeroLens from './HeroLens';
 import { createDropGeometry, getPiecePositions } from './solid-block';
 
 const READOUT_EVERY = 10;
+/** The key light's distance from the pit's middle. */
+const KEY_DISTANCE = 12.8;
 
 /** How many times a component body has run. A Solid component runs once. */
 let componentRuns = 0;
@@ -90,6 +95,14 @@ function Block(props: {
       </Mesh>
     </Group>
   );
+}
+
+/** Where the key light sits: `angle` around the pit, `elevation` above the floor, both in degrees. */
+function getKeyPosition(angle: number, elevation: number): [number, number, number] {
+  const around = (angle * Math.PI) / 180;
+  const up = (elevation * Math.PI) / 180;
+  const reach = Math.cos(up) * KEY_DISTANCE;
+  return [Math.sin(around) * reach, Math.sin(up) * KEY_DISTANCE, Math.cos(around) * reach];
 }
 
 function getCursor(holding: boolean, hovered: boolean): string {
@@ -274,6 +287,18 @@ function Pile(props: { pit: Pit; readout?: HTMLElement }): JSX.Element {
     },
   );
 
+  // Shadow softness lives on the light's shadow object, which has no prop of its own.
+  createEffect(
+    () => look.shadowSoftness,
+    (softness) => {
+      if (shadowLight) {
+        shadowLight.shadow.radius = softness;
+        shadowLight.shadow.blurSamples = Math.max(8, Math.round(softness * 2));
+        three.invalidate();
+      }
+    },
+  );
+
   // Exposure is a renderer setting, so it has no prop.
   createEffect(
     () => look.exposure,
@@ -319,16 +344,13 @@ function Pile(props: { pit: Pit; readout?: HTMLElement }): JSX.Element {
         position={camera().position}
         rotation={camera().rotation}
       />
+      <HeroLens background={readHeroBackground} />
       <RoomLight intensity={look.envIntensity} />
       <HemisphereLight args={['#ffffff', '#8899aa', 0.12]} />
       <DirectionalLight
         color="#ffffff"
         intensity={look.keyIntensity}
-        position={[
-          Math.sin((look.keyAngle * Math.PI) / 180) * 8,
-          10,
-          Math.cos((look.keyAngle * Math.PI) / 180) * 8,
-        ]}
+        position={getKeyPosition(look.keyAngle, look.keyElevation)}
         castShadow
         ref={(light) => {
           shadowLight = light;
@@ -357,6 +379,18 @@ function Pile(props: { pit: Pit; readout?: HTMLElement }): JSX.Element {
   );
 }
 
+/** The shared renderer setup, plus variance shadow maps, the type whose shadows blur by `radius`. */
+function configureHeroRenderer(state: ThreeState): void {
+  configureRenderer(state);
+  state.renderer.shadowMap.type = VSMShadowMap;
+}
+
+/** The hero card's own background color, for a lens that draws opaque pixels. */
+function readHeroBackground(): string {
+  const hero = document.querySelector('.hero');
+  return hero ? getComputedStyle(hero).backgroundColor : '#121214';
+}
+
 /** Sizes the light's shadow box to the pit. */
 function fitShadow(light: ThreeDirectionalLight, size: PitSize): void {
   const box = light.shadow.camera;
@@ -369,7 +403,6 @@ function fitShadow(light: ThreeDirectionalLight, size: PitSize): void {
   box.far = 40;
   box.updateProjectionMatrix();
   light.shadow.mapSize.set(1024, 1024);
-  light.shadow.radius = 1.5;
   light.shadow.bias = -0.0005;
   light.shadow.normalBias = 0.02;
 }
@@ -391,7 +424,7 @@ export default function HeroScene(props: {
       dpr={[1, 2]}
       gl={{ alpha: true, antialias: true }}
       camera={{ position: [0, 5, 10], fov: FOV }}
-      onCreated={configureRenderer}
+      onCreated={configureHeroRenderer}
     >
       <Pile pit={props.pit} readout={props.readout} />
     </Canvas>

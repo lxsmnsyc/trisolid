@@ -31,7 +31,7 @@ export default function BlockMaterials(): JSX.Element {
       <MeshPhysicalMaterial
         attach={attachSlot(0)}
         color={look.faceColor}
-        roughness={look.roughness}
+        roughness={look.faceRoughness}
         metalness={0}
         clearcoat={look.clearcoat}
         clearcoatRoughness={look.clearcoatRoughness}
