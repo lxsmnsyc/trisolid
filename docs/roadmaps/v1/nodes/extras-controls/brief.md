@@ -1,7 +1,7 @@
 ---
 id: extras-controls
 title: OrbitControls and PointerLockControls
-status: todo
+status: active
 priority: could
 type: feature
 milestone: '0.2'
