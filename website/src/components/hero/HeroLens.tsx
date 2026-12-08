@@ -1,6 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { createRenderEffect, onCleanup } from 'solid-js';
-import { Color } from 'three';
+import { Color, PerspectiveCamera } from 'three';
 import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
@@ -31,13 +31,26 @@ export default function HeroLens(props: { background: () => string }): JSX.Eleme
   });
   const tiltX = new ShaderPass(HorizontalTiltShiftShader);
   const tiltY = new ShaderPass(VerticalTiltShiftShader);
-  composer.addPass(new RenderPass(three.scene, three.camera));
+  const scenePass = new RenderPass(three.scene, three.camera);
+  composer.addPass(scenePass);
   composer.addPass(bokeh);
   composer.addPass(tiltX);
   composer.addPass(tiltY);
   composer.addPass(new OutputPass());
   onCleanup(() => {
     composer.dispose();
+  });
+
+  // The hero's background color, read again each frame so a theme switch carries over.
+  const background = new Color();
+  let backgroundStyle = '';
+  // A theme switch changes no prop, so it asks for a frame itself.
+  const themeObserver = new MutationObserver(() => {
+    three.invalidate();
+  });
+  themeObserver.observe(document.documentElement, { attributeFilter: ['data-theme'] });
+  onCleanup(() => {
+    themeObserver.disconnect();
   });
 
   // Each setting is its own effect, and every change draws a new frame.
@@ -48,7 +61,7 @@ export default function HeroLens(props: { background: () => string }): JSX.Eleme
       tiltX.enabled = lens > LENS_MACRO;
       tiltY.enabled = lens > LENS_MACRO;
       // The bokeh pass writes opaque pixels, so the scene gets the hero's own background.
-      three.scene.background = lens === LENS_MACRO ? new Color(props.background()) : null;
+      three.scene.background = lens === LENS_MACRO ? background : null;
       three.invalidate();
     },
   );
@@ -79,6 +92,21 @@ export default function HeroLens(props: { background: () => string }): JSX.Eleme
     if (look.lens === LENS_OFF) {
       three.renderer.render(three.scene, three.camera);
     } else {
+      // The scene's own camera replaces the default one after mount, so the passes follow it.
+      const style = props.background();
+      if (style !== backgroundStyle) {
+        backgroundStyle = style;
+        background.setStyle(style);
+      }
+      const camera = three.camera;
+      scenePass.camera = camera;
+      bokeh.camera = camera;
+      if (camera instanceof PerspectiveCamera) {
+        const uniforms = bokeh.materialBokeh.uniforms;
+        uniforms.nearClip.value = camera.near;
+        uniforms.farClip.value = camera.far;
+        uniforms.aspect.value = camera.aspect;
+      }
       composer.render();
     }
   }, 1);

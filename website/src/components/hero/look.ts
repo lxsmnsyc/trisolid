@@ -14,19 +14,19 @@ export const DEFAULT_LOOK = {
   faceRoughness: 0.3,
   keyIntensity: 2.5,
   /** Direction of the key light around the pit, in degrees. 0 is from the camera, 180 from behind the pile. */
-  keyAngle: -39,
+  keyAngle: 180,
   /** Height of the key light above the floor, in degrees. Lower lights graze the blocks. */
-  keyElevation: 51,
+  keyElevation: 35,
   shadowOpacity: 0.35,
   /** Blur radius of the shadows. Higher is softer, like a large, diffuse light. */
-  shadowSoftness: 1.5,
+  shadowSoftness: 6,
   exposure: 1,
   /** The lens: 0 off, 1 macro depth of field (bokeh), 2 tilt-shift. */
-  lens: 0,
+  lens: 1,
   /** Macro: distance from the camera to the sharp plane, in world units. */
-  focus: 14,
+  focus: 11.5,
   /** Macro: aperture size. Larger blurs more outside the sharp plane. */
-  aperture: 0.004,
+  aperture: 0.0015,
   /** Macro and tilt-shift: the largest blur. */
   maxBlur: 0.01,
   /** Tilt-shift: height of the sharp band, from 0 (bottom) to 1 (top). */
