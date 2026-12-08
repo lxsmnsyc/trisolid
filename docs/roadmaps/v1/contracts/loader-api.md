@@ -1,6 +1,6 @@
 ---
 name: loader-api
-version: 2
+version: 3
 status: frozen
 audience: public
 approved: 2026-12-07
@@ -74,7 +74,8 @@ type Input = string | string[];
 export interface Asset<T> {
   readonly url: string;
   readonly Loader: LoaderClass<T>;
-  readonly extend?: (loader: LoaderLike<T>) => void;
+  /** Method syntax, so `Asset<T>` is covariant in `T` (`Asset<DataTexture>` is an `Asset<Texture>`). */
+  extend?(loader: LoaderLike<T>): void;
 }
 export function asset<L extends LoaderClass<any>>(
   Loader: L,
@@ -121,3 +122,4 @@ export const useLoader: UseLoader;
 
 - v1: initial, with asset handles (added before approval, 2026-12-07).
 - v2: useLoader call-site rule; known limit and early rejection for the three FileLoader stale-entry bug. 2026-12-08.
+- v3: `Asset.extend` uses method syntax so `Asset<T>` is covariant. Accepted 2026-12-08 from the extras-contract change request.
