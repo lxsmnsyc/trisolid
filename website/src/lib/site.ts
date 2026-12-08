@@ -12,7 +12,7 @@ export const OG_IMAGE = {
   path: '/og.png',
   width: 1200,
   height: 630,
-  alt: 'Three.js scenes as plain Solid 2.0 components: a Mesh component whose rotation updates each frame, with 0 component re-renders.',
+  alt: 'Three.js scenes as plain Solid 2.0 components, beside a 3D Solid logo block and the line: 0 component re-renders.',
 };
 
 /** Joins a site path to the site URL. */

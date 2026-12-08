@@ -58,10 +58,14 @@ try {
     '--headless=new',
     `--user-data-dir=${profile}`,
     '--hide-scrollbars',
+    // The card loads three and the block model from disk.
+    '--allow-file-access-from-files',
+    '--use-angle=swiftshader',
+    '--enable-unsafe-swiftshader',
     '--force-device-scale-factor=1',
     '--window-size=1200,630',
-    // Wait for the web fonts before the screenshot.
-    '--virtual-time-budget=2000',
+    // Wait for the fonts and the 3D render before the screenshot.
+    '--virtual-time-budget=8000',
     `--screenshot=${OUTPUT}`,
     pathToFileURL(page).href,
   ]);

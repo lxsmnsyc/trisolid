@@ -112,51 +112,17 @@
         gap: 12px;
       }
 
-      /* A component and the one property it sets. */
-      .code {
-        display: grid;
-        align-content: center;
-        gap: 12px;
-        padding: 12px;
+      /* Solid blocks, the 3D logo the hero pours, rendered from the site's own model. */
+      .model {
+        overflow: hidden;
         border-radius: var(--radius-lg);
         background: var(--bg-elevated);
-        font: 400 16px/1.6 var(--font-mono);
       }
 
-      .code pre {
-        font: inherit;
-      }
-
-      .panel {
-        padding: 14px 20px;
-        border-radius: var(--radius-md);
-        background: var(--surface);
-      }
-
-      .label {
-        margin-bottom: 6px;
-        color: var(--muted);
-        font: 500 15px var(--font-sans);
-      }
-
-      .kw {
-        color: var(--syn-keyword);
-      }
-
-      .fn {
-        color: var(--syn-function);
-      }
-
-      .tag {
-        color: var(--syn-tag);
-      }
-
-      .attr {
-        color: var(--syn-attr);
-      }
-
-      .str {
-        color: var(--syn-string);
+      .model canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
       }
 
       .stat {
@@ -190,22 +156,105 @@
     </section>
 
     <section class="side" aria-hidden="true">
-      <div class="code">
-        <div class="panel">
-          <div class="label">component</div>
-          <pre><span class="kw">const</span> time = <span class="fn">useTime</span>();
-&lt;<span class="tag">Mesh</span> <span class="attr">rotation</span>={[0, <span class="fn">time</span>(), 0]}&gt;
-  &lt;<span class="tag">BoxGeometry</span> /&gt;
-  &lt;<span class="tag">MeshStandardMaterial</span>
-    <span class="attr">color</span>=<span class="str">"#1ed2bd"</span> /&gt;
-&lt;/<span class="tag">Mesh</span>&gt;</pre>
-        </div>
-        <div class="panel">
-          <div class="label">what runs each frame</div>
-          <pre>mesh.rotation.<span class="fn">set</span>(0, <span class="fn">time</span>(), 0);</pre>
-        </div>
-      </div>
+      <div class="model"><canvas id="scene"></canvas></div>
       <div class="stat"><b>0</b><span>component re-renders</span></div>
     </section>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "../node_modules/three/build/three.module.js",
+          "three/addons/": "../node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module">
+      import {
+        Box3,
+        DirectionalLight,
+        Group,
+        Mesh,
+        NeutralToneMapping,
+        PCFSoftShadowMap,
+        PerspectiveCamera,
+        PlaneGeometry,
+        PMREMGenerator,
+        Scene,
+        ShadowMaterial,
+        Sphere,
+        Vector3,
+        WebGLRenderer,
+      } from 'three';
+      import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+      import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+      // A few blocks on a floor, lit like the hero: a key light behind them and a room for reflections.
+      const canvas = document.getElementById('scene');
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      const renderer = new WebGLRenderer({
+        canvas,
+        antialias: true,
+        alpha: true,
+        preserveDrawingBuffer: true,
+      });
+      renderer.setSize(width, height, false);
+      renderer.toneMapping = NeutralToneMapping;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = PCFSoftShadowMap;
+
+      const scene = new Scene();
+      scene.environment = new PMREMGenerator(renderer).fromScene(
+        new RoomEnvironment(),
+        0.04,
+      ).texture;
+      scene.environmentIntensity = 0.55;
+
+      const key = new DirectionalLight('#ffffff', 2.5);
+      key.position.set(-4, 7, -6);
+      key.castShadow = true;
+      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.radius = 6;
+      Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+      scene.add(key);
+
+      const floor = new Mesh(new PlaneGeometry(40, 40), new ShadowMaterial({ opacity: 0.18 }));
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      const gltf = await new GLTFLoader().loadAsync('../src/assets/solid-block.glb');
+      const block = gltf.scene;
+      block.traverse((node) => {
+        node.castShadow = true;
+        node.receiveShadow = true;
+      });
+
+      // The model's own units vary, so it is scaled to a height of 2.
+      const size = new Box3().setFromObject(block).getSize(new Vector3());
+      block.scale.multiplyScalar(2 / size.y);
+
+      // The block stands on its corner edge, turned to show its faces.
+      const PLACES = [{ x: 0, z: 0, turn: -0.45 }];
+      const group = new Group();
+      for (const place of PLACES) {
+        const copy = block.clone();
+        copy.rotation.y = place.turn;
+        copy.updateMatrixWorld(true);
+        const bottom = new Box3().setFromObject(copy).min.y;
+        copy.position.set(place.x, -bottom, place.z);
+        group.add(copy);
+      }
+      scene.add(group);
+
+      // The camera frames the group's bounding sphere.
+      const sphere = new Box3().setFromObject(group).getBoundingSphere(new Sphere());
+      const camera = new PerspectiveCamera(28, width / height, 0.1, 100);
+      const distance = (sphere.radius / Math.sin((camera.fov * Math.PI) / 360)) * 0.92;
+      const direction = new Vector3(0.25, 0.12, 1).normalize();
+      camera.position.copy(sphere.center).addScaledVector(direction, distance);
+      camera.lookAt(sphere.center);
+      renderer.render(scene, camera);
+      document.title = 'ready';
+    </script>
   </body>
 </html>
