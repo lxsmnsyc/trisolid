@@ -1,7 +1,7 @@
 ---
 id: extras-environment
 title: Environment
-status: active
+status: done
 priority: could
 type: feature
 milestone: '0.2'

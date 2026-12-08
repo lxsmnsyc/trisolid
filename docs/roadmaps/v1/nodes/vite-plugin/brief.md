@@ -1,7 +1,7 @@
 ---
 id: vite-plugin
 title: trisolid/vite asset imports
-status: todo
+status: active
 priority: could
 type: feature
 milestone: '0.2'
