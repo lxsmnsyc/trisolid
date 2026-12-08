@@ -1,7 +1,7 @@
 ---
 id: test-load-flakes
 title: Make the timing-sensitive tests pass under machine load
-status: active
+status: done
 priority: should
 type: fix
 milestone: '0.2'

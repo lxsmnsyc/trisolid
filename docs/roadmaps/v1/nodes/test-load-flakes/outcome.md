@@ -18,14 +18,14 @@ Cause per file. None uses real timers or real `requestAnimationFrame` waits.
 
 Load: 64 `yes > /dev/null` processes on 8 cores. Idle and load are one run each. Times in ms.
 
-| Test | Idle | Load (before) | Load (after) |
-| --- | --- | --- | --- |
-| sync replace 1,000 | 580 | 2234 | 1851 |
-| sync append/remove | 205 | 1653 | 1606 |
-| sync alone replace | 163 | 1407 | 1683 |
-| sync move to front | 280 | 2196 | 1827 |
-| hover model (300 runs) | 440 | 2047 | 1887 |
-| catalog, every component | 126 | below 100 | 385 |
+| Test                     | Idle | Load (before) | Load (after) |
+| ------------------------ | ---- | ------------- | ------------ |
+| sync replace 1,000       | 580  | 2234          | 1851         |
+| sync append/remove       | 205  | 1653          | 1606         |
+| sync alone replace       | 163  | 1407          | 1683         |
+| sync move to front       | 280  | 2196          | 1827         |
+| hover model (300 runs)   | 440  | 2047          | 1887         |
+| catalog, every component | 126  | below 100     | 385          |
 
 Before and after differ by run noise only, since the test bodies are unchanged. The tests did not fail at 64 `yes` even before the change. The old 5 s limit fails when the slowdown passes about 10x, which the parallel full-suite load did. The new limit allows 30 s.
 
