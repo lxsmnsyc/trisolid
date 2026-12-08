@@ -124,49 +124,57 @@ function renderOne(name: string, parent: 'scene' | 'mesh' | 'geometry'): unknown
   return made;
 }
 
+// The first test mounts a canvas for every catalog component (0.1 s idle). It is honest work
+// that grows with the catalog, so it gets room beyond the 5 s default.
+const CATALOG_TIMEOUT = 30_000;
+
 describe('catalog contract', () => {
-  it('creates an instance of the matching three class for every catalog component', () => {
-    const checked: string[] = [];
+  it(
+    'creates an instance of the matching three class for every catalog component',
+    () => {
+      const checked: string[] = [];
 
-    // Objects, cameras and lights go straight under the canvas.
-    for (const name of OBJECTS) {
-      const { Class } = findPair(name);
-      const made = renderOne(name, 'scene');
-      expect(made, name).toBeInstanceOf(Class);
-      checked.push(name);
-      cleanup();
-    }
+      // Objects, cameras and lights go straight under the canvas.
+      for (const name of OBJECTS) {
+        const { Class } = findPair(name);
+        const made = renderOne(name, 'scene');
+        expect(made, name).toBeInstanceOf(Class);
+        checked.push(name);
+        cleanup();
+      }
 
-    // Geometries and materials attach to a `Mesh` through their default slot.
-    for (const name of [...GEOMETRIES, ...MATERIALS]) {
-      const { Class } = findPair(name);
-      const made = renderOne(name, 'mesh');
-      expect(made, name).toBeInstanceOf(Class);
-      checked.push(name);
-      cleanup();
-    }
+      // Geometries and materials attach to a `Mesh` through their default slot.
+      for (const name of [...GEOMETRIES, ...MATERIALS]) {
+        const { Class } = findPair(name);
+        const made = renderOne(name, 'mesh');
+        expect(made, name).toBeInstanceOf(Class);
+        checked.push(name);
+        cleanup();
+      }
 
-    // `BufferAttribute` attaches by path to a geometry.
-    let attribute: unknown;
-    const { Component: Attribute } = findPair('BufferAttribute');
-    const geometry = new THREE.BufferGeometry();
-    renderCanvas(() => (
-      <Mesh geometry={geometry}>
-        <Attribute
-          attach="attributes.position"
-          args={[new Float32Array(9), 3]}
-          ref={(value: unknown) => {
-            attribute = value;
-          }}
-        />
-      </Mesh>
-    ));
-    expect(attribute).toBeInstanceOf(THREE.BufferAttribute);
-    checked.push('BufferAttribute');
+      // `BufferAttribute` attaches by path to a geometry.
+      let attribute: unknown;
+      const { Component: Attribute } = findPair('BufferAttribute');
+      const geometry = new THREE.BufferGeometry();
+      renderCanvas(() => (
+        <Mesh geometry={geometry}>
+          <Attribute
+            attach="attributes.position"
+            args={[new Float32Array(9), 3]}
+            ref={(value: unknown) => {
+              attribute = value;
+            }}
+          />
+        </Mesh>
+      ));
+      expect(attribute).toBeInstanceOf(THREE.BufferAttribute);
+      checked.push('BufferAttribute');
 
-    // The list is the whole catalog of primitives-api, nothing more.
-    expect(checked).toHaveLength(OBJECTS.length + GEOMETRIES.length + MATERIALS.length + 1);
-  });
+      // The list is the whole catalog of primitives-api, nothing more.
+      expect(checked).toHaveLength(OBJECTS.length + GEOMETRIES.length + MATERIALS.length + 1);
+    },
+    CATALOG_TIMEOUT,
+  );
 
   it('exports every catalog name as a component, and nothing else from the catalog', () => {
     const expected = [

@@ -195,108 +195,116 @@ class Oracle {
   }
 }
 
+// 300 runs of up to 40 commands, each run mounting a canvas. About 0.5 s idle, so the 5 s
+// default leaves too little room on a loaded machine.
+const HOVER_TIMEOUT = 30_000;
+
 describe('hover state model', () => {
-  it('matches the oracle for over, out, enter and leave', () => {
-    fc.assert(
-      fc.property(fc.array(commandArbitrary, { maxLength: 40 }), (commands) => {
-        const oracle = new Oracle();
-        const log: string[] = [];
-        const counts = new Map<string, number>();
-        let stopA = false;
-        const shown: Record<Removable, Signal<boolean>> = {
-          A: createSignal(true),
-          B: createSignal(true),
-          C: createSignal(true),
-          D: createSignal(true),
-          I: createSignal(true),
-        };
-
-        // Handlers that log `<kind> <name>`. Instances are named by their index.
-        function record(kind: string, name: string) {
-          return (event: ThreeEvent<PointerEvent>): void => {
-            const label = name === 'I' ? `I${event.instanceId}` : name;
-            log.push(`${kind} ${label}`);
-            // Over and enter count up, out and leave count down, per kind pair and name.
-            const pair = kind === 'over' || kind === 'out' ? 'over' : 'enter';
-            const step = kind === 'over' || kind === 'enter' ? 1 : -1;
-            const key = `${pair} ${label}`;
-            counts.set(key, (counts.get(key) ?? 0) + step);
+  it(
+    'matches the oracle for over, out, enter and leave',
+    () => {
+      fc.assert(
+        fc.property(fc.array(commandArbitrary, { maxLength: 40 }), (commands) => {
+          const oracle = new Oracle();
+          const log: string[] = [];
+          const counts = new Map<string, number>();
+          let stopA = false;
+          const shown: Record<Removable, Signal<boolean>> = {
+            A: createSignal(true),
+            B: createSignal(true),
+            C: createSignal(true),
+            D: createSignal(true),
+            I: createSignal(true),
           };
-        }
-        function handlers(name: string): EventProps {
-          return {
-            onPointerOver: record('over', name),
-            onPointerOut: record('out', name),
-            onPointerEnter: record('enter', name),
-            onPointerLeave: record('leave', name),
-          };
-        }
 
-        const view = renderCanvas(() => (
-          <>
-            <Group {...handlers('P')}>
-              <Show when={shown.A[0]()}>
-                <Box
-                  position={[-2, 0, 0]}
-                  {...handlers('A')}
-                  onPointerMove={(event) => {
-                    if (stopA) {
-                      event.stopPropagation();
-                    }
-                  }}
-                />
-              </Show>
-              <Show when={shown.B[0]()}>
-                <Box position={[-2, 0, -2]} scale={2} {...handlers('B')} />
-              </Show>
-              <Show when={shown.C[0]()}>
-                <Box position={[0, 0, 0]} />
-              </Show>
-              <Show when={shown.D[0]()}>
-                <Box position={[0.5, 0, -3]} scale={2} />
-              </Show>
-            </Group>
-            <Show when={shown.I[0]()}>
-              <InstancedBoxes xs={[2, 3.5]} {...handlers('I')} />
-            </Show>
-          </>
-        ));
-
-        for (const command of commands) {
-          log.length = 0;
-          oracle.log.length = 0;
-
-          if (command.kind === 'move') {
-            oracle.move(command.position);
-            fire(view, 'pointermove', toClient(view, POSITIONS[command.position].at));
-          } else if (command.kind === 'leave') {
-            oracle.leave();
-            fire(view, 'pointerleave', [0, 0]);
-          } else if (command.kind === 'stop') {
-            stopA = !stopA;
-            oracle.stopA = stopA;
-          } else if (oracle.present.has(command.name)) {
-            oracle.remove(command.name);
-            shown[command.name][1](false);
-            flush();
-          } else {
-            oracle.present.add(command.name);
-            shown[command.name][1](true);
-            flush();
+          // Handlers that log `<kind> <name>`. Instances are named by their index.
+          function record(kind: string, name: string) {
+            return (event: ThreeEvent<PointerEvent>): void => {
+              const label = name === 'I' ? `I${event.instanceId}` : name;
+              log.push(`${kind} ${label}`);
+              // Over and enter count up, out and leave count down, per kind pair and name.
+              const pair = kind === 'over' || kind === 'out' ? 'over' : 'enter';
+              const step = kind === 'over' || kind === 'enter' ? 1 : -1;
+              const key = `${pair} ${label}`;
+              counts.set(key, (counts.get(key) ?? 0) + step);
+            };
+          }
+          function handlers(name: string): EventProps {
+            return {
+              onPointerOver: record('over', name),
+              onPointerOut: record('out', name),
+              onPointerEnter: record('enter', name),
+              onPointerLeave: record('leave', name),
+            };
           }
 
-          // Order inside one DOM event follows record order, so the logs compare as sets.
-          expect(log.toSorted()).toEqual(oracle.log.toSorted());
-        }
+          const view = renderCanvas(() => (
+            <>
+              <Group {...handlers('P')}>
+                <Show when={shown.A[0]()}>
+                  <Box
+                    position={[-2, 0, 0]}
+                    {...handlers('A')}
+                    onPointerMove={(event) => {
+                      if (stopA) {
+                        event.stopPropagation();
+                      }
+                    }}
+                  />
+                </Show>
+                <Show when={shown.B[0]()}>
+                  <Box position={[-2, 0, -2]} scale={2} {...handlers('B')} />
+                </Show>
+                <Show when={shown.C[0]()}>
+                  <Box position={[0, 0, 0]} />
+                </Show>
+                <Show when={shown.D[0]()}>
+                  <Box position={[0.5, 0, -3]} scale={2} />
+                </Show>
+              </Group>
+              <Show when={shown.I[0]()}>
+                <InstancedBoxes xs={[2, 3.5]} {...handlers('I')} />
+              </Show>
+            </>
+          ));
 
-        // Every over has its out and every enter its leave once the pointer leaves.
-        fire(view, 'pointerleave', [0, 0]);
-        for (const [key, count] of counts) {
-          expect(count, key).toBe(0);
-        }
-        view.unmount();
-      }),
-      { numRuns: 300 },
-    );
-  });
+          for (const command of commands) {
+            log.length = 0;
+            oracle.log.length = 0;
+
+            if (command.kind === 'move') {
+              oracle.move(command.position);
+              fire(view, 'pointermove', toClient(view, POSITIONS[command.position].at));
+            } else if (command.kind === 'leave') {
+              oracle.leave();
+              fire(view, 'pointerleave', [0, 0]);
+            } else if (command.kind === 'stop') {
+              stopA = !stopA;
+              oracle.stopA = stopA;
+            } else if (oracle.present.has(command.name)) {
+              oracle.remove(command.name);
+              shown[command.name][1](false);
+              flush();
+            } else {
+              oracle.present.add(command.name);
+              shown[command.name][1](true);
+              flush();
+            }
+
+            // Order inside one DOM event follows record order, so the logs compare as sets.
+            expect(log.toSorted()).toEqual(oracle.log.toSorted());
+          }
+
+          // Every over has its out and every enter its leave once the pointer leaves.
+          fire(view, 'pointerleave', [0, 0]);
+          for (const [key, count] of counts) {
+            expect(count, key).toBe(0);
+          }
+          view.unmount();
+        }),
+        { numRuns: 300 },
+      );
+    },
+    HOVER_TIMEOUT,
+  );
 });
