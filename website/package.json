@@ -10,7 +10,8 @@
     "serve": "vite preview",
     "typecheck": "tsc --noEmit",
     "check:samples": "node scripts/check-samples.ts",
-    "test:words": "node scripts/check-words.ts"
+    "test:words": "node scripts/check-words.ts",
+    "og": "node scripts/og.ts"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",
@@ -23,7 +24,6 @@
     "trisolid": "workspace:*"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2",
     "@solidjs/vite-plugin": "3.0.1",
     "@twinkleplop/bash": "0.1.10",
     "@twinkleplop/tsx": "0.1.10",

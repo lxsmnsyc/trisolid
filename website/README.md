@@ -6,7 +6,7 @@ The trisolid docs site: Solid 2.0 in start mode, prerendered to static HTML.
 
 - `pnpm dev`: the dev server.
 - `pnpm build`: build the site and prerender every page into `dist/client`. It also writes `llms.txt`, `llms-full.txt` and a Markdown copy of each doc.
-- `node scripts/og-image.ts`: rewrite the share image `public/og.png` from the built hero. Run it after `pnpm build` when the hero changes.
+- `pnpm og`: render `scripts/og.html` to the share image `public/og.png`. Run it after changing the card or the logo.
 
 ## Deploy on Cloudflare Pages
 
