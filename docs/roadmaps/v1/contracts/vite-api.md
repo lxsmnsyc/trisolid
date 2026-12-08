@@ -1,6 +1,6 @@
 ---
 name: vite-api
-version: 1
+version: 2
 status: frozen
 audience: public
 approved: 2026-12-08
@@ -49,7 +49,7 @@ The `trisolid/vite` plugin and the `trisolid/vite-env` types: import a 3D asset 
     - `.fbx` uses `FBXLoader`.
   - `loaders` option: add or replace extensions (`{ '.ktx2': { from: 'three/addons/loaders/KTX2Loader.js', name: 'KTX2Loader' } }`).
   - `query` option: rename `three` if it clashes with another plugin.
-  - HMR: a changed asset file clears its cache entry and re-imports the module, so the scene reloads the asset.
+  - HMR: a changed asset file clears its cache entry, and the update propagates to the modules that import it, so they re-import the new handle and the scene reloads the asset. Without an HMR boundary above it (such as solid-refresh), the page reloads.
   - `trisolid/vite-env`: declares `*.glb?three` as `Asset<GLTF>` and so on, so imports are typed.
 - **Left out**:
   - Draco and KTX2 in the default table, because they need decoder setup through `extend`. Use `useGLTF(asset, { draco })`, or add a custom loader entry.
@@ -85,7 +85,7 @@ declare module '*.glb?three' {
 ## Behavior
 
 - A `?three` import of an extension the table does not list fails the build with `trisolid/vite: no loader for <ext>`.
-- The emitted module imports `asset` from `trisolid` and the loader class from its `from` module. It has no other side effects.
+- The emitted module imports `asset` from `trisolid` and the loader class from its `from` module. In production it has no other side effects. In dev it also imports `useLoader` and registers the HMR handlers above.
 - `vite` is an optional peer dependency, used for types only.
 
 ## Contract tests
@@ -95,3 +95,4 @@ declare module '*.glb?three' {
 ## Changes
 
 - v1: design draft for approval.
+- v2: dev output carries the HMR block, and an asset change propagates to its importers. Accepted 2026-12-08 from the vite-plugin review.
