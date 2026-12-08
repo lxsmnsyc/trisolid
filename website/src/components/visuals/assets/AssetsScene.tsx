@@ -51,7 +51,7 @@ function Model(props: { handle: Asset<GLTF>; onReady: () => void }): JSX.Element
   onSettled(() => {
     props.onReady();
   });
-  return <Primitive object={gltf().scene} rotation={[0.35, -0.6, 0]} />;
+  return <Primitive object={gltf().scene} rotation={[0, -0.6, 0]} />;
 }
 
 /** A wireframe box that stands in for the model, in the color of its state. */

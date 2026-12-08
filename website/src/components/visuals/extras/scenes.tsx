@@ -25,7 +25,7 @@ import sky from '../../../assets/sky.hdr?three';
 import SolidBlock from '../SolidBlock';
 import readToken from '../read-token';
 
-const TILT: [number, number, number] = [0.35, -0.6, 0];
+const TILT: [number, number, number] = [0, -0.6, 0];
 
 /** A small deterministic generator, so a shuffle number gives the same scene each time. */
 function createRandom(seed: number): () => number {
@@ -119,7 +119,7 @@ export function HtmlScene(): JSX.Element {
     <>
       <PerspectiveCamera makeDefault fov={32} position={[0, 0, 13]} />
       <Group rotation={[0, time() * 0.8, 0]}>
-        <SolidBlock rotation={[0.35, 0, 0]} />
+        <SolidBlock />
         <Group position={[0, 2.4, 0]}>
           <Html center>
             <span class="extras-label">Solid</span>

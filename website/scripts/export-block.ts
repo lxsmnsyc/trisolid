@@ -9,7 +9,12 @@ import { type BufferGeometry, Group, Mesh, MeshPhysicalMaterial } from 'three';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { DEFAULT_LOOK } from '../src/components/hero/look.ts';
-import { createDropGeometry, getPiecePositions } from '../src/components/hero/solid-block.ts';
+import {
+  STANCE,
+  createDropGeometry,
+  getPiecePositions,
+  getStanceOffset,
+} from '../src/components/hero/solid-block.ts';
 
 const OUTPUT = path.join(import.meta.dirname, '../src/assets/solid-block.glb');
 
@@ -59,15 +64,19 @@ function createPiece(name: string, flip: boolean, color: string): Mesh {
   return mesh;
 }
 
-// The two pieces sit where the hero puts them.
+// The two pieces sit where the hero puts them, inside a group that stands the block up.
 const block = new Group();
 block.name = 'solid-block';
+const stance = new Group();
+stance.rotation.set(...STANCE);
+stance.position.set(...getStanceOffset());
+block.add(stance);
 const positions = getPiecePositions();
 const lower = createPiece('lower', false, DEFAULT_LOOK.lowerColor);
 lower.position.set(...positions.lower);
 const upper = createPiece('upper', true, DEFAULT_LOOK.upperColor);
 upper.position.set(...positions.upper);
-block.add(lower, upper);
+stance.add(lower, upper);
 
 // The binary glTF holds the geometry, the two materials and the node tree.
 const exporter = new GLTFExporter();

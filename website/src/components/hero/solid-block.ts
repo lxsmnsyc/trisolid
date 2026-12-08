@@ -1,4 +1,4 @@
-import { type BufferGeometry, ExtrudeGeometry } from 'three';
+import { Box3, type BufferGeometry, Euler, ExtrudeGeometry, Matrix4, Vector3 } from 'three';
 import { SHAPE, createBlockShape } from './block-shape.ts';
 
 /** The block layout numbers. The outline numbers are in `block-shape.ts`. */
@@ -44,4 +44,34 @@ export function getPiecePositions(): { lower: BlockVector; upper: BlockVector } 
     lower: [BLOCK.offsetX, -half, -BLOCK.offsetZ],
     upper: [-BLOCK.offsetX, half, BLOCK.offsetZ],
   };
+}
+
+/**
+ * How the block stands on its own: turned on x so it rests on the outer corner
+ * edge of the darker piece. The hero pit ignores this, since its blocks tumble.
+ */
+export const STANCE: BlockVector = [(130 * Math.PI) / 180, 0, 0];
+
+/**
+ * Where to put the standing block so that its middle is at the origin. Apply
+ * `STANCE` as the rotation and this as the position of the same group.
+ */
+export function getStanceOffset(): BlockVector {
+  // Bound both pieces after the stance rotation, then move the middle to the origin.
+  const rotation = new Euler(...STANCE);
+  const positions = getPiecePositions();
+  const bounds = new Box3();
+  for (const [flip, position] of [
+    [false, positions.lower],
+    [true, positions.upper],
+  ] as const) {
+    const geometry = createDropGeometry(flip, false);
+    geometry.translate(...position);
+    geometry.applyMatrix4(new Matrix4().makeRotationFromEuler(rotation));
+    geometry.computeBoundingBox();
+    bounds.union(geometry.boundingBox!);
+    geometry.dispose();
+  }
+  const center = bounds.getCenter(new Vector3());
+  return [-center.x, -center.y, -center.z];
 }

@@ -80,7 +80,7 @@ export default function IdleScene(props: {
           <PerspectiveCamera makeDefault fov={32} position={[0, 0, 13]} />
           <RoomLight intensity={ENV_INTENSITY} />
           <DirectionalLight position={[4, 6, 5]} intensity={2.2} />
-          <SolidBlock rotation={[0.35, (angle() * Math.PI) / 180, 0]} />
+          <SolidBlock rotation={[0, (angle() * Math.PI) / 180, 0]} />
           <FrameCounter
             onFrame={() => {
               setFrames((count) => count + 1);
