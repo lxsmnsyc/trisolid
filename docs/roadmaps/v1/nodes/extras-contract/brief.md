@@ -28,7 +28,7 @@ Write the `extras-api` public contract (usage, props and behavior of each extra)
 
 ## Acceptance
 
-- [ ] Each extra in extras-api v2 has a typed stub at `src/extras/<name>.ts(x)` that throws `trisolid: not implemented: <name>`.
+- [ ] Each extra in extras-api v3 has a typed stub at `src/extras/<name>.ts(x)` that throws `trisolid: not implemented: <name>`.
 - [ ] `package.json` exports `./extras/*` (types, solid, default) and tsdown has one entry per extra, sharing one chunk with the main entry.
 - [ ] `test/contract/extras/<name>.test.tsx` per extra, one `it.todo` per Design and Behavior line, plus type tests of the Interface.
 - [ ] A build test proves two extras entries and the main entry share one `ThreeContext`.

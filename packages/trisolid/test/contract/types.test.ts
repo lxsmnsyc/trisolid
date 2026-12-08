@@ -244,7 +244,7 @@ describe('loader-api types', () => {
     expectTypeOf<Asset<Model>>().toEqualTypeOf<{
       readonly url: string;
       readonly Loader: LoaderClass<Model>;
-      readonly extend?: (loader: LoaderLike<Model>) => void;
+      extend?(loader: LoaderLike<Model>): void;
     }>();
   });
 

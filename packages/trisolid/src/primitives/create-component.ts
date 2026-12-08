@@ -28,7 +28,7 @@ type ReservedKeys =
   | 'modelViewMatrix'
   | 'normalMatrix';
 /** Writable, non-function, non-reserved instance properties. Keys starting with `is` (type guards) are dropped. */
-type WritableProps<T> = {
+export type WritableProps<T> = {
   [
     K in keyof T as K extends ReservedKeys | `is${string}`
       ? never
@@ -49,7 +49,7 @@ type NestedProps<V> = V extends object
   ? { [K in keyof WritableProps<V>]?: WritableProps<V>[K] }
   : never;
 /** The instance, a `.set()` argument tuple, a single `.set()` argument, a number where `.setScalar()` exists, or a partial object of its writable fields. */
-type PropValue<V> = V | SetArgs<V> | SingleArg<SetArgs<V>> | Scalar<V> | NestedProps<V>;
+export type PropValue<V> = V | SetArgs<V> | SingleArg<SetArgs<V>> | Scalar<V> | NestedProps<V>;
 
 // `Attach` lives in core so `core/sync-children.ts` does not import primitives.
 export type { Attach } from '../core/types';

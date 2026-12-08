@@ -17,7 +17,8 @@ export type Input = string | string[];
 export interface Asset<T> {
   readonly url: string;
   readonly Loader: LoaderClass<T>;
-  readonly extend?: (loader: LoaderLike<T>) => void;
+  /** Method syntax, so `Asset<T>` is covariant in `T` (`Asset<DataTexture>` is an `Asset<Texture>`). */
+  extend?(loader: LoaderLike<T>): void;
 }
 
 export interface UseLoader {
@@ -148,6 +149,8 @@ function readRequests(first: any, second: any, third: any): { requests: Request[
   }
   const handle: Asset<any> = first;
   return {
+    // `extend` is called later with the loader as its argument and never reads `this`.
+    // oxlint-disable-next-line typescript/unbound-method
     requests: [{ Loader: handle.Loader, extend: handle.extend, url: handle.url }],
     list: false,
   };
