@@ -1,0 +1,21 @@
+/**
+ * Where the site is served, for links that must be absolute: Open Graph,
+ * canonical links and llms.txt. The prerender script reads this file too, so it
+ * imports nothing.
+ */
+export const SITE_URL = 'https://trisolid.pages.dev';
+
+export const SITE_NAME = 'trisolid';
+
+/** The share image, made by `scripts/og-image.ts`. */
+export const OG_IMAGE = {
+  path: '/og.png',
+  width: 1200,
+  height: 630,
+  alt: 'A pile of 3D Solid logo blocks beside the headline: Three.js scenes as plain Solid 2.0 components.',
+};
+
+/** Joins a site path to the site URL. */
+export function toAbsoluteUrl(pathname: string): string {
+  return new URL(pathname, SITE_URL).href;
+}

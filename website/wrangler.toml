@@ -1,0 +1,5 @@
+# Cloudflare Pages project for the docs site. The build command and the root
+# directory are set in the Pages dashboard; see README.md.
+name = "trisolid"
+pages_build_output_dir = "dist/client"
+compatibility_date = "2026-12-01"

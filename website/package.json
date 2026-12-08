@@ -23,6 +23,7 @@
     "trisolid": "workspace:*"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.2",
     "@solidjs/vite-plugin": "3.0.1",
     "@twinkleplop/bash": "0.1.10",
     "@twinkleplop/tsx": "0.1.10",
