@@ -6,7 +6,27 @@ The trisolid docs site: Solid 2.0 in start mode, prerendered to static HTML.
 
 - `pnpm dev`: the dev server.
 - `pnpm build`: build the site and prerender every page into `dist/client`. It also writes `llms.txt`, `llms-full.txt` and a Markdown copy of each doc.
-- `pnpm og`: render `scripts/og.html` to the share image `public/og.png`. Run it after changing the card or the logo.
+- `pnpm typecheck`: check the site's types.
+- `pnpm check:samples`: type-check every code sample in the docs against the built `trisolid` package. Build `trisolid` first.
+- `pnpm test:words`: fail when the built landing page has more than 600 visible words in `<main>`. Run it after `pnpm build`.
+- `pnpm og`: render `scripts/og.html` to the share image `public/og.png` with headless Chrome. Run it after changing the card, the logo or the 3D block. Set `CHROME` to use a Chrome binary outside `/Applications`.
+
+Add `?tune` to the home page URL to show a panel of sliders for the hero blocks' look and light. The defaults live in `src/components/hero/look.ts`.
+
+## Generated files
+
+These files are committed. Run the script that writes one after changing what it reads.
+
+| File                                     | Script                                                                 | Reads                                                              |
+| ---------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `public/og.png`                          | `pnpm og`                                                              | `scripts/og.html`, `src/lib/logo.ts`, `src/assets/solid-block.glb` |
+| `public/favicon.svg`                     | `node scripts/favicon.ts`                                              | `src/lib/logo.ts`                                                  |
+| `src/assets/solid-block.glb`             | `node scripts/export-block.ts`                                         | `src/components/hero/look.ts`, `solid-block.ts`                    |
+| `src/assets/sky.hdr`, `grid.png`         | `node scripts/make-extras-assets.ts`                                   | the script itself                                                  |
+| `src/assets/extras-sizes.json`           | `node scripts/measure-extras.ts`, after `pnpm --filter trisolid build` | `packages/trisolid/dist/extras`                                    |
+| `src/assets/block-click-test-output.txt` | `node scripts/capture-test-output.ts`                                  | `examples/basic/test/block-click.test.tsx`                         |
+
+After a change to the logo or the block's look, run the scripts in order: `favicon.ts`, `export-block.ts`, then `pnpm og`, since the card shows the block.
 
 ## Deploy on Cloudflare Pages
 
