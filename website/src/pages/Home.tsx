@@ -178,8 +178,8 @@ export default function Home(): JSX.Element {
             Three.js scenes as plain <em>Solid</em> 2.0 components
           </h1>
           <p class="hero-tagline">
-            There is no custom renderer: each prop is its own effect, so a change touches one
-            Three.js property and nothing re-renders.
+            Build scenes from Solid components. When a signal changes, trisolid sets that one
+            Three.js property, with no re-render and no custom renderer.
           </p>
           <div class="hero-actions">
             <a class="button" data-variant="primary" href={FIRST_PAGE.href}>

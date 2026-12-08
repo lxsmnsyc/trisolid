@@ -1985,6 +1985,8 @@ select.field-input {
   display: grid;
   gap: 20px;
   justify-items: start;
+  /* The text keeps to the left half. The blocks pour in on the right. */
+  max-width: 50%;
   min-width: 0;
   pointer-events: none;
 }
@@ -2032,6 +2034,10 @@ select.field-input {
     gap: 24px;
     min-height: 640px;
     padding: 28px 20px;
+  }
+
+  .hero-copy {
+    max-width: none;
   }
 }
 

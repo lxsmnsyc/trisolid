@@ -12,6 +12,14 @@ const MAX_PULL_SPEED = 40;
 const MAX_THROW_SPEED = 28;
 const THROW_WINDOW_MS = 90;
 const WALL_THICKNESS = 2;
+/** Distance from the right wall to the pour stream, and how wide the stream is. */
+const POUR_INSET = 0.8;
+const POUR_SPREAD = 1.2;
+/** Height between blocks in the stream, so they arrive one after another. */
+const POUR_GAP = 0.9;
+/** Leftward speed each block starts with, so the pile spreads from the right. */
+const POUR_PUSH_MIN = 1;
+const POUR_PUSH_RANGE = 4;
 
 export interface Pit {
   readonly bodies: readonly RigidBody[];
@@ -90,7 +98,8 @@ export async function createPit(count: number, settled: boolean, size: PitSize):
     }
     const { width, depth } = size;
     const t = WALL_THICKNESS / 2;
-    const reach = 40;
+    // The walls reach above the whole pour stream, so no block falls outside.
+    const reach = size.ceiling + count * POUR_GAP + 10;
     walls = [
       addSlab(0, -t, 0, width / 2 + WALL_THICKNESS, t, depth / 2 + WALL_THICKNESS),
       addSlab(-(width / 2 + t), reach / 2, 0, t, reach / 2, depth / 2 + WALL_THICKNESS),
@@ -119,16 +128,16 @@ export async function createPit(count: number, settled: boolean, size: PitSize):
   // Each block is one rigid body with a collider per piece.
   const bodies: RigidBody[] = [];
   for (let i = 0; i < count; i += 1) {
-    // Blocks start in layers above the canvas and fall in, spread over the full width.
-    const perLayer = Math.max(6, Math.round(size.width / 1.1));
-    const layer = Math.floor(i / perLayer);
+    // Blocks pour in from the right: one stream above the right edge, each a
+    // little higher than the last, pushed left so the pile spreads from there.
     const body = world.createRigidBody(
       RAPIER.RigidBodyDesc.dynamic()
         .setTranslation(
-          (Math.random() - 0.5) * (size.width - 1),
-          size.ceiling + 0.8 + layer * 1.4 + Math.random() * 0.5,
+          size.width / 2 - POUR_INSET - Math.random() * POUR_SPREAD,
+          size.ceiling + 0.8 + i * POUR_GAP,
           (Math.random() - 0.5) * (size.depth - 1),
         )
+        .setLinvel(-(POUR_PUSH_MIN + Math.random() * POUR_PUSH_RANGE), 0, 0)
         .setRotation(randomQuaternion())
         .setLinearDamping(0.05)
         .setAngularDamping(0.4)
