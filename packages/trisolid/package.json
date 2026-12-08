@@ -13,7 +13,7 @@
   "author": "Alexis Munsayac",
   "repository": {
     "type": "git",
-    "url": "https://github.com/lxsmnsyc/trisolid.git",
+    "url": "git+https://github.com/lxsmnsyc/trisolid.git",
     "directory": "packages/trisolid"
   },
   "files": [
