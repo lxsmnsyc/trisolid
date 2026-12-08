@@ -1,7 +1,7 @@
 ---
 id: extras-contract
 title: Design trisolid/extras and its subpath exports
-status: active
+status: done
 priority: could
 type: feature
 milestone: '0.2'

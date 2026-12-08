@@ -1,7 +1,7 @@
 ---
 name: extras-api
 version: 3
-status: draft
+status: frozen
 audience: public
 approved: 2026-12-08
 defined_by: extras-contract

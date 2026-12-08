@@ -1,7 +1,7 @@
 ---
 name: vite-api
 version: 1
-status: draft
+status: frozen
 audience: public
 approved: 2026-12-08
 defined_by: vite-plugin
