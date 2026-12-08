@@ -20,7 +20,7 @@ import { REPOSITORY_URL } from '../lib/ui';
 const DESCRIPTION =
   'Three.js scenes as plain Solid 2.0 components. No custom renderer, and each prop is its own effect.';
 
-const INSTALL_COMMANDS = createInstallCommands('trisolid three solid-js @solidjs/web');
+const INSTALL_COMMANDS = createInstallCommands('trisolid three');
 
 interface Benefit {
   id: string;
@@ -195,6 +195,7 @@ export default function Home(): JSX.Element {
               <GithubIcon /> GitHub
             </a>
           </div>
+          <InstallCommand />
         </div>
         <HeroVisual />
       </section>

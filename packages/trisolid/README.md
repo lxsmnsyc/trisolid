@@ -43,7 +43,7 @@ function SpinningBox() {
 trisolid needs Solid 2.0 and `three` 0.187 or later. It is client-only and renders with `WebGLRenderer`.
 
 ```sh
-npm install trisolid three solid-js @solidjs/web
+npm install trisolid three
 ```
 
 ```sh

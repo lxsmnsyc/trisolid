@@ -16,7 +16,7 @@ type: tutorial
 ## Install the packages
 
 ```bash
-npm install trisolid three solid-js @solidjs/web
+npm install trisolid three
 ```
 
 Add the Three.js types as a dev dependency:
