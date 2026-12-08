@@ -31,6 +31,8 @@ function SpinningBox() {
 - [Loading assets](#loading-assets)
 - [Any Three.js class](#any-threejs-class)
 - [Instancing](#instancing)
+- [Extras](#extras)
+- [Vite plugin](#vite-plugin)
 - [Testing](#testing)
 - [Coming from React Three Fiber](#coming-from-react-three-fiber)
 - [Components](#components)
@@ -490,6 +492,296 @@ const [items] = createSignal<{ position: Vector3Tuple; color: string }[]>([
 - **`limit`**: the buffer size, fixed when the mesh is created. Default 1000. An `Instance` past the limit gets no slot, and trisolid warns once per mesh in the dev build.
 - **`range`**: how many instances to draw, to hide the tail without rebuilding.
 - **Direct children**: each `Instance` must be a direct child of `Instances`, not inside a `Group`. Control flow such as `<For>` and `<Show>` is fine.
+
+## Extras
+
+Extras are optional parts in their own subpaths, so an app pays only for what it imports. Each one imports only `trisolid` and `three/addons`, and shares one canvas context with the main entry. They follow the core rules: a component returns its object, each prop is its own binding, and animation reads `useTime()`.
+
+| Subpath                                 | Exports                                         |
+| --------------------------------------- | ----------------------------------------------- |
+| `trisolid/extras/gltf`                  | `useGLTF`                                       |
+| `trisolid/extras/texture`               | `useTexture`                                    |
+| `trisolid/extras/orbit-controls`        | `OrbitControls`, `useOrbitControls`             |
+| `trisolid/extras/pointer-lock-controls` | `PointerLockControls`, `usePointerLockControls` |
+| `trisolid/extras/environment`           | `Environment`                                   |
+| `trisolid/extras/html`                  | `Html`                                          |
+| `trisolid/extras/center`                | `Center`                                        |
+| `trisolid/extras/bounds`                | `Bounds`, `useBounds`                           |
+
+The samples use `<Loading>` for loading extras, as in [Loading assets](#loading-assets).
+
+### gltf
+
+```tsx
+import { useGLTF } from 'trisolid/extras/gltf';
+
+function Robot() {
+  const gltf = useGLTF('/robot.glb', { draco: '/draco/' });
+  return <Primitive object={gltf().scene} />;
+}
+```
+
+`useGLTF(input, options?)` is `useLoader(GLTFLoader, input)` with decoder setup. `input` is a URL, an `Asset`, a list of either, or an accessor of these. A list returns a list of results. It has `preload` and `clear`, like `useLoader`.
+
+- **`draco`**: the folder of the Draco decoder files, which your app serves. It must end in `/`. There is no CDN default.
+- **`meshopt`**: `true` turns on the Meshopt decoder. It loads on the first compressed buffer.
+
+Limits:
+
+- The options do not apply to an `Asset`, because that would give it a cache entry apart from the same `Asset` passed to `useLoader`. trisolid warns in the dev build. Put the setup in the `extend` argument of `asset()`.
+- One `DRACOLoader` per decoder path is shared and never disposed.
+- `useGLTF.clear(input)` takes no options and drops the URL for every option set.
+
+### texture
+
+```tsx
+import { useTexture } from 'trisolid/extras/texture';
+
+function Floor() {
+  const textures = useTexture({ map: '/floor.jpg', normalMap: '/floor-normal.jpg' });
+  return (
+    <Mesh rotation={[-Math.PI / 2, 0, 0]}>
+      <PlaneGeometry args={[10, 10]} />
+      <MeshStandardMaterial {...textures()} />
+    </Mesh>
+  );
+}
+```
+
+`useTexture(input, options?)` loads with `TextureLoader` and sets the color space. A URL or an `Asset` returns one texture, and a list returns a list. A record returns a record with the same keys, so `{...textures()}` spreads onto a material. It has `preload` and `clear`.
+
+- **Single texture or list**: `options.colorSpace`, default `SRGBColorSpace`.
+- **Record**: `map`, `emissiveMap`, `specularColorMap` and `sheenColorMap` are sRGB. Every other key is linear.
+
+Limits:
+
+- `useTexture.preload` warms only the default color space, or the per-key one for a record.
+- The color space is set on the cached texture. If your code edits the texture later, every reader of that URL sees the change.
+
+### orbit-controls
+
+```tsx
+import { OrbitControls } from 'trisolid/extras/orbit-controls';
+
+<Canvas>
+  <OrbitControls enableDamping target={[0, 1, 0]} onChange={() => console.log('moved')} />
+</Canvas>;
+```
+
+`<OrbitControls>` controls the default camera with the canvas element, and is rebuilt when the default camera changes. Every writable field of three's `OrbitControls` is a prop, bound one at a time. `onChange`, `onStart` and `onEnd` take the event, and `ref` gives the instance. The component renders nothing. `useOrbitControls(props)` does the same and returns an accessor of the instance.
+
+It calls `invalidate()` on every `change`, so it works with `frameloop="demand"`. It calls `update()` each frame only while `enableDamping` or `autoRotate` is on.
+
+Limits:
+
+- With `frameloop="demand"`, `autoRotate` renders every frame.
+- If you move `controls.target` yourself, call `controls.update()` after. A `target` prop that changes later writes over your value.
+
+### pointer-lock-controls
+
+```tsx
+import { PointerLockControls } from 'trisolid/extras/pointer-lock-controls';
+
+<Canvas>
+  <PointerLockControls
+    selector="#start"
+    onLock={() => console.log('locked')}
+    onUnlock={() => console.log('unlocked')}
+  />
+</Canvas>;
+```
+
+`<PointerLockControls>` locks the pointer when the user clicks an element, for first-person cameras. `selector` is a CSS selector for that element, and the default is the canvas. `onLock`, `onUnlock` and `onChange` are callbacks, and `ref` gives the instance. The component renders nothing. `usePointerLockControls(props)` returns an accessor of the instance.
+
+Limits:
+
+- It adds no movement. Move the camera yourself, for example in `useFrame`.
+- A `selector` that is invalid or matches nothing locks nothing, and warns in the dev build.
+
+### environment
+
+```tsx
+import { Environment } from 'trisolid/extras/environment';
+
+<Canvas>
+  <Loading fallback={<Group name="wait" />}>
+    <Environment files="/studio.hdr" background blur={0.2} intensity={0.8} />
+  </Loading>
+</Canvas>;
+```
+
+`<Environment>` sets `scene.environment` for image-based light, and `scene.background` when `background` is set. `files` is an `.hdr`, an `.exr`, a list of six image URLs for a cube map, or an `Asset` of an `.hdr` or `.exr`. `blur` and `intensity` are bound per prop, and `intensity` sets both `environmentIntensity` and `backgroundIntensity`. It renders nothing, and waits under `<Loading>`.
+
+Limits:
+
+- Several `Environment` components on one scene form a stack. The last one mounted wins. When any one unmounts, the next one down applies, or the values from before the first.
+- The texture is disposed, and dropped from the loader cache, when the last `Environment` using it unmounts or switches `files`. If you read the same file with `useLoader` elsewhere, you hold a disposed texture, and the next read loads it again.
+- A cube list takes URLs only, not `Asset`s.
+- No presets, because they need a CDN.
+- Inside `<Canvas>`, the `<Loading>` fallback must be a three object, because children attach to the scene.
+
+### html
+
+```tsx
+import { Html } from 'trisolid/extras/html';
+
+<Mesh position={[0, 2, 0]}>
+  <SphereGeometry />
+  <Html center distanceFactor={10} occlude zIndexRange={[100, 0]}>
+    <p>Label</p>
+  </Html>
+</Mesh>;
+```
+
+`<Html>` pins DOM content to a point in the scene. It returns an anchor object that attaches like any child, and its children render in an overlay next to the canvas. Each frame it projects the anchor to screen space and writes the overlay's transform. It takes the `Object3D` props, such as `position`, and `class` and `style` for the overlay.
+
+- **`center`**: centers the content on the point.
+- **`distanceFactor`**: scales the content with distance.
+- **`occlude`**: hides the content when another object is between the camera and the anchor.
+- **`zIndexRange`**: `[near, far]` z-index values, mapped by depth. With `[100, 0]` a nearer label sits above a farther one.
+
+Limits:
+
+- `occlude` costs one raycast against the whole scene per label for each rendered frame. Invisible meshes still occlude. The anchor and its ancestors do not.
+- The overlay is clipped to the canvas. Content is screen-space only, with no CSS 3D transform.
+- `visibility`, `transform` and `z-index` in `style` are overwritten.
+- With `frameloop="demand"`, the overlay moves only on rendered frames.
+
+### center
+
+```tsx
+import { Center } from 'trisolid/extras/center';
+
+<Center top onCentered={(box) => console.log(box.min, box.max)}>
+  <Robot />
+</Center>;
+```
+
+`<Center>` returns a `Group`. After its children sync, it measures their bounding box and offsets an inner group so the box is centered on the origin. `top`, `bottom`, `left`, `right`, `front` and `back` align to that side instead, and `disableX`, `disableY` and `disableZ` skip an axis. It measures again when the resolved children or a flag change. `onCentered` gets a copy of the box, before the offset.
+
+Limits:
+
+- It cannot see a change made in place, such as a geometry edited after mount. Get `recenter()` from the `handle` prop and call it.
+- An empty box leaves the offset at 0 and does not call `onCentered`.
+
+### bounds
+
+```tsx
+import { Bounds, useBounds } from 'trisolid/extras/bounds';
+
+function FitOnDoubleClick() {
+  const bounds = useBounds();
+  return (
+    <Mesh onDoubleClick={() => bounds.fit()}>
+      <SphereGeometry />
+    </Mesh>
+  );
+}
+
+<Bounds margin={1.2} clip observe>
+  <Center>
+    <Robot />
+  </Center>
+  <FitOnDoubleClick />
+</Bounds>;
+```
+
+`<Bounds>` returns a `Group`. On mount it moves the default camera so its children fill the view, with `margin` as the room around them (default `1.2`).
+
+- **`fit`**: fits on mount. Default on.
+- **`observe`**: fits again when the canvas resizes.
+- **`clip`**: sets the camera's `near` and `far` to the box.
+- **`controls`**: an `OrbitControls` instance. Its target moves to the box center.
+- **`useBounds()`**: inside `Bounds`, returns `{ refresh(object?), fit() }`. `refresh` stores a new box, and `fit` moves the camera to it.
+
+Limits:
+
+- It fits the bounding sphere of the box, not its axis-aligned extent, so a cube looks smaller than with a tight fit. The fit is the same from any direction.
+- The move is instant. There is no animation.
+- A change of children refreshes the box only. The camera moves again on mount, on a change of `margin`, `clip`, `controls` or the camera, on a resize with `observe`, and on `fit()`.
+- `refresh(object)` returns nothing, so call `refresh(object)` and then `fit()`.
+- When the last `Bounds` on a camera unmounts, the camera goes back to its pose from before the first fit.
+- `useBounds()` throws outside `<Bounds>`.
+
+## Vite plugin
+
+`trisolid/vite` lets you import a 3D file as an `Asset`. It compiles `import robot from './robot.glb?three'` into `asset(GLTFLoader, url)`. The URL comes from Vite's asset pipeline, so it is hashed, follows `base`, and a missing file fails the build. Only imports with `?three` change, so `./robot.glb` and `?url` keep working.
+
+Add the plugin to `vite.config.ts`:
+
+```ts
+import solid from '@solidjs/vite-plugin';
+import trisolid from 'trisolid/vite';
+import { defineConfig } from 'vite';
+
+export default defineConfig({ plugins: [solid(), trisolid()] });
+```
+
+`vite` is an optional peer dependency (`>=6.0.0`), used for types only. For typed imports, add this line to a `.d.ts` file in your app, such as `src/vite-env.d.ts`:
+
+```ts
+/// <reference types="trisolid/vite-env" />
+```
+
+Then import the file and pass the handle to `useLoader`:
+
+```tsx
+import robot from './robot.glb?three'; // Asset<GLTF>
+
+function Robot() {
+  const gltf = useLoader(robot);
+  return <Primitive object={gltf().scene} />;
+}
+
+useLoader.preload(robot);
+```
+
+The loader comes from the file extension:
+
+| Extension                        | Loader          | Handle type          |
+| -------------------------------- | --------------- | -------------------- |
+| `.glb`, `.gltf`                  | `GLTFLoader`    | `Asset<GLTF>`        |
+| `.png`, `.jpg`, `.jpeg`, `.webp` | `TextureLoader` | `Asset<Texture>`     |
+| `.hdr`                           | `HDRLoader`     | `Asset<DataTexture>` |
+| `.exr`                           | `EXRLoader`     | `Asset<DataTexture>` |
+| `.obj`                           | `OBJLoader`     | `Asset<Group>`       |
+| `.fbx`                           | `FBXLoader`     | `Asset<Group>`       |
+
+Extensions match without regard to case. An import with an extension that is not in the table fails the build with `trisolid/vite: no loader for <ext>`.
+
+### Custom loaders
+
+The `loaders` option adds an extension or replaces a default one. A key includes the dot, and a value names the module and the export of the loader class. The loader must work with no setup.
+
+```ts
+// vite.config.ts
+trisolid({
+  loaders: { '.stl': { from: 'three/addons/loaders/STLLoader.js', name: 'STLLoader' } },
+});
+```
+
+A new extension has no type until you declare one. Add the declaration to your own `src/vite-env.d.ts`:
+
+```ts
+declare module '*.stl?three' {
+  const asset: import('trisolid').Asset<import('three').BufferGeometry>;
+  export default asset;
+}
+```
+
+The `query` option renames `three`, if another plugin uses it.
+
+### HMR
+
+In dev, a changed asset file clears its cache entry, and the update goes on to the modules that import it. They import the new handle, and the scene loads the asset again. The URL stays the same, and the dev server makes the browser check the file again. With no HMR boundary above the importer, such as the one `solid-refresh` adds to components, the page reloads. The production build has none of this code.
+
+### Limits
+
+- Public files do not work. `./robot.glb?three` must resolve to a file next to the importer or inside the project. A root-absolute path such as `/robot.glb?three` is served as it is and has no module to take a URL from. Load a public file with a URL string, as in [Loading assets](#loading-assets).
+- Draco and KTX2 are not in the table, because their loaders need decoder setup. Call `asset(GLTFLoader, url, extend)` yourself, with an `extend` that sets the decoder.
+- The plugin does not change the asset, so there is no compression or resizing.
+- Only Vite is supported. `asset()` itself works with the URL import of any bundler.
+- Type-checking an app needs `trisolid` built, because `vite-env` imports its types.
 
 ## Testing
 
