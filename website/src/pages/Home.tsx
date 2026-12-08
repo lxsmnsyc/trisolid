@@ -50,8 +50,8 @@ const BENEFITS: Benefit[] = [
     title: 'Import 3D files like modules',
     body: (
       <>
-        <code>import robot from './robot.glb?three'</code> gives a hashed URL and an asset, with
-        Loading and Errored for the wait and the failure.
+        <code>import block from './solid-block.glb?three'</code> gives a hashed URL and an asset,
+        with Loading and Errored for the wait and the failure.
       </>
     ),
     href: '/docs/vite-plugin',
