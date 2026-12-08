@@ -24,7 +24,7 @@ export const DEFAULT_LOOK = {
   /** The lens: 0 off, 1 macro depth of field (bokeh), 2 tilt-shift. */
   lens: 1,
   /** Macro: distance from the camera to the sharp plane, in world units. */
-  focus: 11.5,
+  focus: 9.6,
   /** Macro: aperture size. Larger blurs more outside the sharp plane. */
   aperture: 0.0015,
   /** Macro and tilt-shift: the largest blur. */
