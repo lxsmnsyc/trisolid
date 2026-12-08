@@ -2389,6 +2389,93 @@ select.field-input {
   }
 }
 
+/* Testing: the test file types in, its statements light up and the output prints */
+
+.testing {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr);
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+
+.testing-panel {
+  display: grid;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+
+.testing .bv-code {
+  padding: var(--space-4);
+  font-size: 11px;
+}
+
+.testing .bv-code .l {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.testing .bv-code .l {
+  margin: 0 calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+.testing-output .l {
+  color: var(--muted);
+}
+
+.testing-output .l[data-kind='pass'] {
+  color: var(--accent-strong);
+}
+
+.testing-output .l[data-kind='fail'] {
+  color: var(--danger);
+}
+
+.testing .l[data-shown='false'] {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.testing .l[data-lit='true'] {
+  background: var(--accent-tint);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .testing .l {
+    transition:
+      opacity 150ms var(--ease-out),
+      transform 150ms var(--ease-out),
+      background-color 150ms var(--ease-out);
+  }
+}
+
+.testing-replay {
+  position: absolute;
+  right: var(--space-2);
+  bottom: var(--space-2);
+}
+
+@media (max-width: 48rem) {
+  .benefit-visual[data-slot='testing'] {
+    height: 680px;
+  }
+
+  .testing {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .testing .bv-code {
+    padding: var(--space-3);
+    font-size: 11px;
+  }
+}
+
 /* Idle: a canvas, a frame counter and a slider */
 
 .idle {

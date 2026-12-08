@@ -25,6 +25,9 @@ const FILES: Record<string, string> = {
   test: 'examples/basic/test/block-click.test.tsx',
 };
 
+/** The captured output of that test. `scripts/capture-test-output.ts` writes it. */
+const TEST_OUTPUT = 'website/src/assets/block-click-test-output.txt';
+
 /**
  * Highlights code into one HTML string per line. The highlighter wraps each line in
  * `<span class="l">`, and none of the tokens it produces for these files crosses a line.
@@ -53,7 +56,8 @@ interface ExtraSize {
 
 /**
  * Serves highlighted code to the landing page at build time, so no highlighter ships to
- * the browser. `virtual:code/<name>` exports `{ lines }`, and `virtual:code/extras` exports
+ * the browser. `virtual:code/<name>` exports `{ lines }`, `virtual:code/test-output` exports the
+ * captured test output as plain lines, and `virtual:code/extras` exports
  * the measured extras with their import lines highlighted.
  */
 export default function code(root: string): Plugin {
@@ -81,6 +85,14 @@ export default function code(root: string): Plugin {
           extras.push({ ...extra, lines: createLines(extra.import) });
         }
         return `export default ${JSON.stringify({ extras })};`;
+      }
+
+      // The test output is plain text, one string per line.
+      if (name === 'test-output') {
+        const file = path.join(root, TEST_OUTPUT);
+        this.addWatchFile(file);
+        const lines = (await readFile(file, 'utf8')).trimEnd().split('\n');
+        return `export default ${JSON.stringify({ lines })};`;
       }
 
       if (name in FILES) {

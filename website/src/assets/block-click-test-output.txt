@@ -1,0 +1,8 @@
+RUN  v5.1.2
+
+ ✓ test/block-click.test.tsx > grows on click 23ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:39:40
+   Duration  656ms (environment 76%, transform 12%, import 8%, tests 4%, worker 1%)
