@@ -1,7 +1,7 @@
 ---
 id: e2e-webgl
 title: Playwright smoke test of examples/basic in Chromium with real WebGL
-status: active
+status: done
 priority: must
 type: test
 milestone: '0.1'
