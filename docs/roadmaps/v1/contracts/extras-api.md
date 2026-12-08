@@ -3,7 +3,7 @@ name: extras-api
 version: 2
 status: draft
 audience: public
-approved:
+approved: 2026-12-08
 defined_by: extras-contract
 ---
 

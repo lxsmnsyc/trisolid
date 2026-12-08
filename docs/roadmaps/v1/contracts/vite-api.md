@@ -3,7 +3,7 @@ name: vite-api
 version: 1
 status: draft
 audience: public
-approved:
+approved: 2026-12-08
 defined_by: vite-plugin
 ---
 
