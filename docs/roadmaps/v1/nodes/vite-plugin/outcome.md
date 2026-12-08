@@ -27,7 +27,7 @@
 ## Gotchas
 
 - The main tsdown config cleans its output folder except `vite/`, and the Node config writes and cleans `dist/vite`. Either build can run alone or in any order. The `clean` globs follow `--out-dir`, so tests that build into a temp folder never touch the shared `dist`.
-- Dev HMR keeps the same asset URL, so the browser may serve its cached file after a change.
+- Dev HMR keeps the same asset URL. The Vite dev server sends `Cache-Control: no-cache` with an ETag, so the browser revalidates and gets the new file (checked by the review on Vite 8.4.1).
 - `vite-env.d.ts` imports `trisolid` through the package self-reference, which resolves to `dist/index.d.ts`. Type-checking a consumer needs the package built.
 
 ## Proposed learnings
