@@ -83,10 +83,12 @@ describe('catalog pure annotations', () => {
 
 describe('built output', () => {
   // The bundler may keep or move comments, so the check reads the real build output.
-  it('keeps /* @__PURE__ */ on every createComponent call in dist/index.jsx', async () => {
+  it('keeps /* @__PURE__ */ on every createComponent call in the built index.jsx', async () => {
     const root = resolve(import.meta.dirname, '../..');
-    execFileSync('pnpm', ['exec', 'tsdown'], { cwd: root, stdio: 'ignore' });
-    const built = await readFile(join(root, 'dist/index.jsx'), 'utf8');
+    // Build into the temp folder, so the test never cleans the shared `dist`.
+    const outDir = join(dir, 'dist');
+    execFileSync('pnpm', ['exec', 'tsdown', '--out-dir', outDir], { cwd: root, stdio: 'ignore' });
+    const built = await readFile(join(outDir, 'index.jsx'), 'utf8');
 
     let calls = 0;
     for (const line of built.split('\n')) {

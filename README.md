@@ -22,6 +22,13 @@ pnpm build
 pnpm test
 ```
 
+The browser test in `e2e/` runs `examples/basic` in headless Chromium with WebGL. It is not part of `pnpm test`. Install the browser once, then run it:
+
+```sh
+pnpm --filter e2e install-browser
+pnpm e2e
+```
+
 Before you open a pull request, run the full check:
 
 ```sh

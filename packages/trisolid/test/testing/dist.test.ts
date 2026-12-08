@@ -1,7 +1,7 @@
 // @vitest-environment node
 import solid from '@solidjs/vite-plugin';
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { build } from 'vite';
 import { describe, expect, it } from 'vitest';
@@ -11,11 +11,18 @@ const ROOT = resolve(import.meta.dirname, '../..');
 describe('trisolid/testing, built', () => {
   // The entry must resolve through the package export map, as it does for a user.
   it('resolves the ./testing subpath to the built entry and exports the helpers', async () => {
-    // The build runs first, so the test never depends on an old `dist`.
-    execFileSync('pnpm', ['exec', 'tsdown'], { cwd: ROOT, stdio: 'ignore' });
-
     const dir = await mkdtemp(join(ROOT, '.dist-test-'));
     try {
+      // Build into the temp folder, so the test never cleans the shared `dist`.
+      const outDir = join(dir, 'dist');
+      execFileSync('pnpm', ['exec', 'tsdown', '--out-dir', outDir], { cwd: ROOT, stdio: 'ignore' });
+
+      // The export map must point at the entry the build writes, relative to the output folder.
+      const manifest = await import('../../package.json', { with: { type: 'json' } });
+      expect(manifest.default.exports['./testing'].solid).toBe('./dist/testing/index.jsx');
+      const builtEntry = join(outDir, 'testing/index.jsx');
+      await access(builtEntry);
+
       const names = ['renderCanvas', 'cleanup', 'click', 'firePointer', 'createFakeRenderer'];
       const entry = join(dir, 'entry.ts');
       await writeFile(
@@ -27,7 +34,7 @@ describe('trisolid/testing, built', () => {
         logLevel: 'silent',
         configFile: false,
         plugins: [solid()],
-        resolve: { conditions: ['solid'] },
+        resolve: { conditions: ['solid'], alias: { 'trisolid/testing': builtEntry } },
         build: {
           write: false,
           minify: false,
