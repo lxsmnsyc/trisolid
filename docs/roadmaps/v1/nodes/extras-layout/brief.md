@@ -1,7 +1,7 @@
 ---
 id: extras-layout
 title: Center and Bounds
-status: active
+status: done
 priority: could
 type: feature
 milestone: '0.2'
