@@ -1,5 +1,5 @@
 {
-  "include": ["src", "test", "tsdown.config.ts", "vitest.config.ts"],
+  "include": ["src", "test", "tsdown.config.ts", "tsdown.vite.config.ts", "vitest.config.ts"],
   "compilerOptions": {
     "target": "ES2022",
     "module": "ESNext",
